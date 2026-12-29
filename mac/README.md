@@ -12,3 +12,14 @@ so turn it back on as soon as you are done.
 6. Shut down, return to Recovery, `csrutil enable`, restart. Check with `csrutil status`.
 
 A macOS update may replace the list; repeat the steps if the controller disappears.
+
+## Chat typing
+
+macOS gives the phone to the game controller driver only, so Chat needs a small menu bar helper.
+
+1. `~/Code/devindays/skypad-android/mac/build-typing.sh`
+2. Open `mac/build/Skypad Typing.app`.
+3. In System Settings > Privacy & Security, allow **Skypad Typing** under Input Monitoring and Accessibility. On macOS 27.3, add it under **System & App Protection Override** instead of Accessibility.
+4. Quit it from the ⌨︎ menu and open it again.
+
+Keep it running while you chat. It does not save or log what you type. No SIP change is needed.

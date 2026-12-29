@@ -15,5 +15,5 @@ Skypad used about 200 MB, measured with `adb shell dumpsys meminfo com.skypad.ap
 - Needs a HID output report in the app, and probably a new haptics entry on the Mac (SIP off again). Not checked whether Genshin sends rumble.
 
 ## To verify
-- Chat keyboard: typing has not been tested against the Mac. If nothing types, forget the phone in Mac Bluetooth settings and pair again (the app now describes a keyboard too).
+- Chat keyboard: the Mac ignores the phone's keyboard part, so `mac/typing.swift` (see mac/README.md) types it. Works in Notes and Genshin chat (checked 2026-12-29).
 - Splash, tour and Info were checked in Chrome only, not on the phone.
