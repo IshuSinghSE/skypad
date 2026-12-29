@@ -5,9 +5,16 @@ import android.Manifest;
 import android.app.Activity;
 import android.app.ActivityManager;
 import android.bluetooth.*;
+import android.content.BroadcastReceiver;
+import android.content.Context;
 import android.content.Intent;
+import android.content.IntentFilter;
 import android.content.pm.PackageManager;
 import android.graphics.drawable.ColorDrawable;
+import android.hardware.Sensor;
+import android.hardware.SensorEvent;
+import android.hardware.SensorEventListener;
+import android.hardware.SensorManager;
 import android.media.AudioAttributes;
 import android.os.*;
 import android.view.View;
@@ -25,7 +32,7 @@ import android.widget.Toast;
 import java.util.ArrayList;
 import java.util.List;
 
-public class MainActivity extends Activity {
+public class MainActivity extends Activity implements SensorEventListener {
     private static final int REPORT_ID = 1, KEYS_ID = 2;
     private static final byte[] DESCRIPTOR = bytes(
         0x05,0x01, 0x09,0x05, 0xA1,0x01, 0x85,REPORT_ID,
@@ -58,6 +65,22 @@ public class MainActivity extends Activity {
     private boolean pageReady, connected, registered;
     private List<BluetoothDevice> paired = new ArrayList<>();
     private String status = "Starting…";
+    // Gyro aiming: what the screen says is pressed, plus the push from tilting the phone.
+    private byte[] touched = neutral();
+    private float[] gravity = {0, 0, 0}, aim = {0, 0};
+    private float gyroSensitivity = 1;
+    private boolean gyroWanted;
+    private int battery = -1;
+    private boolean charging;
+    private final BroadcastReceiver power = new BroadcastReceiver() {
+        @Override public void onReceive(Context c, Intent i) {
+            int level = i.getIntExtra(BatteryManager.EXTRA_LEVEL, -1), scale = i.getIntExtra(BatteryManager.EXTRA_SCALE, 100);
+            if (level < 0 || scale <= 0) return;
+            battery = level * 100 / scale;
+            charging = i.getIntExtra(BatteryManager.EXTRA_PLUGGED, 0) != 0;
+            showBattery();
+        }
+    };
 
     @Override protected void onCreate(Bundle saved) {
         super.onCreate(saved);
@@ -83,12 +106,14 @@ public class MainActivity extends Activity {
         web.getSettings().setDomStorageEnabled(true); // remembers the help overlay choice
         web.addJavascriptInterface(new Bridge(), "Pad");
         web.setWebViewClient(new WebViewClient() {
-            @Override public void onPageFinished(WebView v, String url) { pageReady = true; show(status, connected); }
+            @Override public void onPageFinished(WebView v, String url) { pageReady = true; show(status, connected); showBattery(); }
             // Only the bundled page may be shown: it has access to the Bluetooth bridge.
             @Override public boolean shouldOverrideUrlLoading(WebView v, WebResourceRequest r) { return true; }
         });
         setContentView(web);
         web.loadUrl("file:///android_asset/index.html");
+
+        registerReceiver(power, new IntentFilter(Intent.ACTION_BATTERY_CHANGED));
 
         if (Build.VERSION.SDK_INT >= 31 && checkSelfPermission(Manifest.permission.BLUETOOTH_CONNECT) != PackageManager.PERMISSION_GRANTED) {
             requestPermissions(new String[]{Manifest.permission.BLUETOOTH_CONNECT, Manifest.permission.BLUETOOTH_ADVERTISE}, 1);
@@ -174,6 +199,49 @@ public class MainActivity extends Activity {
         if (hid != null && to != null) hid.sendReport(to, REPORT_ID, next);
     }
 
+    private void showBattery() {
+        runOnUiThread(() -> {
+            if (pageReady && battery >= 0) web.evaluateJavascript("window.setBattery&&setBattery(" + battery + "," + charging + ")", null);
+        });
+    }
+
+    /** Sends the touch controls with the gyro push added to the right stick. */
+    private synchronized void emit() {
+        byte[] r = touched.clone();
+        for (int i = 0; i < 2; i++) {
+            int at = 4 + i * 2, value = (short) ((r[at] & 0xff) | (r[at + 1] << 8));
+            put(r, at, Math.max(-32767, Math.min(32767, value + (int) (aim[i] * 32767))));
+        }
+        if (!java.util.Arrays.equals(r, report)) send(r);
+    }
+
+    private synchronized void setGyro(boolean on, float sensitivity) {
+        gyroSensitivity = sensitivity;
+        if (on == gyroWanted) return;
+        gyroWanted = on;
+        SensorManager sensors = (SensorManager) getSystemService(SENSOR_SERVICE);
+        if (on) {
+            for (int type : new int[]{Sensor.TYPE_GYROSCOPE, Sensor.TYPE_GRAVITY}) {
+                Sensor sensor = sensors.getDefaultSensor(type);
+                if (sensor == null) { toast("This Phone Has No Gyro"); return; }
+                sensors.registerListener(this, sensor, SensorManager.SENSOR_DELAY_GAME);
+            }
+        } else {
+            sensors.unregisterListener(this);
+            aim = new float[]{0, 0};
+            emit();
+        }
+    }
+
+    @Override public synchronized void onSensorChanged(SensorEvent e) {
+        if (e.sensor.getType() == Sensor.TYPE_GRAVITY) { gravity = e.values.clone(); return; }
+        if (!gyroWanted) return;
+        aim = Aim.stick(e.values, gravity, getWindowManager().getDefaultDisplay().getRotation(), gyroSensitivity);
+        emit();
+    }
+
+    @Override public void onAccuracyChanged(Sensor sensor, int accuracy) { }
+
     private void key(BluetoothDevice to, int modifier, int usage) {
         hid.sendReport(to, KEYS_ID, bytes(modifier, 0, usage, 0, 0, 0, 0, 0));
         SystemClock.sleep(12);
@@ -213,7 +281,7 @@ public class MainActivity extends Activity {
             put(r, 9, Integer.parseInt(f[0]));
             r[11] = (byte) (Integer.parseInt(f[6]) * 255);
             r[12] = (byte) (Integer.parseInt(f[7]) * 255);
-            MainActivity.this.send(r);
+            synchronized (MainActivity.this) { touched = r; emit(); }
         }
         @JavascriptInterface public void vibrate(int ms) {
             // Sent as game vibration, so the "touch feedback" switch doesn't silence it. Very short pulses can't be felt.
@@ -236,6 +304,8 @@ public class MainActivity extends Activity {
                 if (window.screenBrightness != level) { window.screenBrightness = level; getWindow().setAttributes(window); }
             });
         }
+        @JavascriptInterface public void toast(String text) { MainActivity.this.toast(text); }
+        @JavascriptInterface public void gyro(boolean on, float sensitivity) { setGyro(on, sensitivity); }
         @JavascriptInterface public void connect() { runOnUiThread(MainActivity.this::pickHost); }
         @JavascriptInterface public void pick(int which) { runOnUiThread(() -> choose(which)); }
     }
@@ -256,10 +326,18 @@ public class MainActivity extends Activity {
         if (hid != null && !registered) register();
     }
 
+    @Override protected void onPause() {
+        setGyro(false, gyroSensitivity);
+        super.onPause();
+    }
+
     @Override public void onWindowFocusChanged(boolean focus) {
         super.onWindowFocusChanged(focus);
         if (focus) hideSystemBars();
-        else send(neutral()); // never leave a button held on the computer
+        else { // never leave a button held or the camera turning on the computer
+            setGyro(false, gyroSensitivity);
+            synchronized (this) { touched = neutral(); send(neutral()); }
+        }
     }
 
     // The status bar would otherwise cover the connect button and swallow its taps.
@@ -274,6 +352,8 @@ public class MainActivity extends Activity {
     }
 
     @Override protected void onDestroy() {
+        setGyro(false, gyroSensitivity);
+        unregisterReceiver(power);
         send(neutral());
         if (hid != null) { hid.unregisterApp(); adapter.closeProfileProxy(BluetoothProfile.HID_DEVICE, hid); }
         super.onDestroy();

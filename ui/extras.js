@@ -43,6 +43,7 @@ if(window.Pad&&Pad.type){
     setTimeout(()=>{box.hidden=false;msg.focus();Pad.keyboard(true)},250) });
   $('#sendMsg').onclick=()=>{submit();msg.focus()};
   $('#closeType').onclick=close;
+  document.querySelectorAll('#quick button').forEach(b=>b.onclick=()=>Pad.type(b.textContent));
   msg.addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();submit()}});
 }
 }

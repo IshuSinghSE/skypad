@@ -14,7 +14,24 @@ if(window.Pad){
   const st=document.getElementById('status');
   st.style.cursor='pointer';
   st.addEventListener('click',()=>Pad.connect());
-  window.setStatus=(text,ok)=>{st.innerHTML='<i></i>';st.append(text);st.firstChild.style.background=ok?'#30d158':'#ff9f0a'};
+  const power=document.createElement('small'); power.id='battery';
+  let warned=false;
+  window.setBattery=(level,charging)=>{ power.textContent=(charging?'⚡':'')+level+'%';
+    const low=level<=20&&!charging; power.classList.toggle('low',low);
+    if(low&&!warned) Pad.toast('Phone Battery Low · '+level+'%'); warned=low };
+  // Gyro aiming runs while chosen, never while a menu or the layout editor is open.
+  const aim=()=>{ const mode=localStorage.gyro||'off', busy=document.querySelector('dialog[open]')||document.body.classList.contains('editing');
+    Pad.gyro(!busy&&(mode==='on'||(mode==='lt'&&held.has('LT'))),document.getElementById('gyroSpeed').value/100) };
+  ['pointerdown','pointerup','pointercancel','click','change'].forEach(t=>addEventListener(t,()=>setTimeout(aim)));
+  document.querySelectorAll('dialog').forEach(d=>d.addEventListener('close',aim));
+  addEventListener('focus',aim);
+  setTimeout(aim);
+  // Connected: a computer icon, its name and a green light. Otherwise an amber light and what to do.
+  const laptop='<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="6" width="14" height="10" rx="2"/><path d="M2.5 19h19"/></svg>';
+  window.setStatus=(text,ok)=>{ const name=document.createElement('span');
+    name.textContent=ok?text.replace(/^Connected to /,''):text;
+    st.innerHTML=ok?laptop:''; st.append(name,power,document.createElement('i'));
+    st.classList.toggle('ok',ok); st.setAttribute('aria-label',text) };
   document.getElementById('full').style.display='none';
   // Dim after 10 s without a touch; any touch brightens again. A finger held still counts as in use.
   const dim=document.getElementById('dim'), fingers=new Set();

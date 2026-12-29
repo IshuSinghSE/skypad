@@ -22,14 +22,14 @@ body{background:radial-gradient(70% 90% at 8% 100%,#0a3a6b66,transparent 70%),ra
 button{font:inherit;color:inherit;border:0;background:none;cursor:pointer;touch-action:none}
 button:focus-visible,input:focus-visible{outline:2px solid var(--blue);outline-offset:3px}
 .k,.stick,#status{background:var(--glass);box-shadow:inset 0 0 0 .5px var(--line),inset 0 1px 0 #ffffff24,0 8px 24px #0006;-webkit-backdrop-filter:blur(24px) saturate(180%);backdrop-filter:blur(24px) saturate(180%)}
-.k{position:absolute;translate:-50% -50%;display:grid;place-content:center;justify-items:center;gap:calc(var(--u)*.5);width:calc(var(--w)*var(--u)*var(--k));height:calc(var(--h,var(--w))*var(--u)*var(--k));border-radius:99px;transition:transform .25s cubic-bezier(.3,1.5,.5,1),background-color .2s;--c:var(--text)}
+.k{position:absolute;translate:-50% -50%;display:grid;place-content:center;justify-items:center;gap:calc(var(--u)*.5);width:calc(var(--w)*var(--u)*var(--k));height:calc(var(--h,var(--w))*var(--u)*var(--k));border-radius:99px;transition:transform .18s cubic-bezier(.2,.8,.2,1),background-color .18s,box-shadow .18s,filter .18s;--c:var(--text)}
 .k b{font-weight:500;font-size:calc(var(--u)*3.6*var(--k));line-height:1;color:var(--c)}
 .k small{font-size:calc(var(--u)*2.4*var(--k));color:var(--dim);letter-spacing:.01em}
 .k:has(>em){padding-top:calc(var(--u)*1.8)}[data-b$=T],[data-b=LB],[data-b=RB]{padding-top:0!important}.k em{position:absolute;top:7%;font-style:normal;font-size:calc(var(--u)*2.2*var(--k));font-weight:600;color:var(--dim)}
 .k svg{width:calc(var(--u)*5.6*var(--k));height:calc(var(--u)*5.6*var(--k));fill:none;stroke:var(--c);stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round}
 .k[data-b=B] svg{width:calc(var(--u)*7.4*var(--k));height:calc(var(--u)*7.4*var(--k))}
 .nolabel .k small{display:none}
-.k.on{transform:scale(.91);background-color:#ffffffe6;transition-duration:.05s}
+.k.on{transform:scale(.96);background-color:#ffffffe6;transition-duration:.05s}
 .k.on b,.k.on small,.k.on em{color:#1d1d1f}.k.on svg{stroke:#1d1d1f}
 [data-b$=T],[data-b=LB],[data-b=RB]{grid-auto-flow:column;align-items:center;column-gap:calc(var(--u)*1.6)}
 [data-b$=T] em,[data-b=LB] em,[data-b=RB] em{position:static;font-size:calc(var(--u)*2.8*var(--k))}
@@ -52,20 +52,55 @@ header .k svg{width:calc(var(--u)*4.6);height:calc(var(--u)*4.6)}
 #read{position:absolute;bottom:3%;left:50%;translate:-50%;font-size:11px;color:var(--dim);opacity:.7;white-space:nowrap;font-variant-numeric:tabular-nums}
 dialog{margin:auto;width:min(360px,92vw);max-height:94vh;overflow:auto;padding:14px 16px 16px;border:0;border-radius:24px;background:#1c1c1ef2;color:var(--text);box-shadow:inset 0 0 0 .5px var(--line),0 30px 80px #000a}
 dialog::backdrop{background:#0006;-webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px)}
-#set{width:min(680px,92vw)}
+/* settings: sections on the left, one scrolling list on the right, never changing size */
+#set{width:min(700px,94vw);height:min(380px,92vh);padding:0;overflow:hidden}
+#set[open]{display:flex}
+#set nav{display:flex;flex-direction:column;gap:12px;width:180px;flex:none;padding:16px 10px 12px;background:#141416}
+#set nav h2{font-size:22px;font-weight:700;padding:0 10px}
+#set nav [role=radiogroup]{display:flex;flex-direction:column;gap:2px}
+#set nav label{display:block;position:relative}
+#set nav input{position:absolute;opacity:0;pointer-events:none}
+#set nav span,#infoBtn{display:block;width:100%;padding:10px 12px;border-radius:12px;font-size:14px;text-align:left;cursor:pointer}
+#set nav input:checked+span{background:var(--blue);font-weight:600}
+#set nav input:focus-visible+span{outline:2px solid var(--blue)}
+/* the guide switch stays in reach from every section */
+#helpBtn{display:flex;justify-content:space-between;align-items:center;margin-top:auto;padding:8px 8px 8px 12px;border-radius:12px;font-size:14px;text-align:left;white-space:nowrap}
+#helpBtn i{position:relative;width:42px;height:26px;border-radius:99px;background:#48484a;transition:background .2s}
+#helpBtn i::after{content:"";position:absolute;top:2px;left:2px;width:22px;height:22px;border-radius:50%;background:#fff;box-shadow:0 2px 6px #0005;transition:translate .2s}
+#helpBtn[aria-pressed=true] i{background:#30d158}
+#helpBtn[aria-pressed=true] i::after{translate:16px}
+#infoBtn{margin-top:-6px;color:var(--blue)}
+#set section{flex:1;min-width:0;display:flex;flex-direction:column}
+#set section>.bar{margin:0;padding:12px 16px 8px}
+.pane{flex:1;overflow-y:auto;overscroll-behavior:contain;padding:0 16px 16px}
+.pane h3{margin:12px 0 6px;padding:0 14px;font-size:12px;font-weight:500;color:var(--dim)}
+.pane h3:first-child{margin-top:4px}
+.go-row{display:flex;justify-content:space-between;align-items:center;width:100%;height:50px;padding:0 14px;font-size:14px;font-weight:400;text-align:left;touch-action:pan-y}
+.go-row small{font-size:13px;color:var(--dim)}
+#set input[type=range]{width:180px;touch-action:pan-y}
 .bar{position:static;translate:none;display:flex;flex-direction:row;justify-content:space-between;align-items:center;gap:12px;margin:0 0 12px;padding:0 4px}
 .bar h2{font-size:17px;font-weight:600}
 .bar div{display:flex;gap:8px}
 .bar button{padding:7px 16px;border-radius:99px;background:#3a3a3c;font-size:14px;font-weight:600}
 #done{background:var(--blue)}
-.rows{display:grid;grid-template-columns:1fr 1fr;gap:12px;align-items:start}
 .card{border-radius:16px;background:#2c2c2e;overflow:hidden}
 .card>label,.card>.opt{display:flex;justify-content:space-between;align-items:center;gap:12px;height:50px;padding:0 14px;font-size:14px;font-weight:400;white-space:nowrap}
 .card>*+*{border-top:.5px solid var(--line)}
 .val{margin-left:auto;font-size:13px;color:var(--dim);font-variant-numeric:tabular-nums}
+/* info icons and their popover */
+.i{position:relative;flex:none;display:inline-grid;place-content:center;width:13px;height:13px;margin:0 auto 0 -7px;border:1px solid currentColor;border-radius:50%;color:var(--dim);font:italic 600 9px/1 Georgia,serif;cursor:pointer;touch-action:pan-y}
+.i::before{content:"";position:absolute;inset:-12px}
+
+#pop{position:fixed;width:max-content;max-width:250px;padding:11px 14px;border-radius:14px;background:#3a3a3cf2;color:#f5f5f7;font-size:12.5px;font-weight:400;line-height:1.45;white-space:normal;box-shadow:inset 0 0 0 .5px #ffffff2e,0 12px 36px #000b;z-index:9;transform-origin:var(--x) 0;animation:pop .22s cubic-bezier(.3,1.4,.5,1)}
+#pop::before{content:"";position:absolute;left:var(--x);top:-5px;width:11px;height:11px;margin-left:-6px;rotate:45deg;border-radius:2px 0 0 0;background:#3a3a3c}
+#pop.up{transform-origin:var(--x) 100%}
+#pop.up::before{top:auto;bottom:-5px}
+#pop[hidden]{display:none}
+@keyframes pop{from{opacity:0;scale:.85}}
 /* reset and its confirmation */
 .danger{color:#ff453a;font-weight:600}
-#resetSet{display:block;width:100%;height:46px;margin-top:12px;font-size:14px}
+#resetSet{display:block;width:100%;height:48px;margin-top:18px;font-size:14px;touch-action:pan-y}
+.rows[hidden]{display:none}
 #sure{width:min(300px,86vw);text-align:center}
 #sure h2{font-size:17px;font-weight:600}
 #sure p{margin:6px 0 14px;font-size:13px;line-height:1.45;color:#c7c7cc}
@@ -85,7 +120,6 @@ input:checked[type=checkbox]{background:#30d158}input:checked[type=checkbox]::af
 [data-b=A],[data-b=B],[data-b=X],[data-b=Y],[data-b$=T],[data-b=LB],[data-b=RB]{padding-top:0!important;column-gap:calc(var(--u)*2)}
 [data-b=A] b,[data-b=B] b,[data-b=X] b,[data-b=Y] b{font-size:calc(var(--u)*6.4*var(--k));font-weight:600}
 [data-b$=T] b,[data-b=LB] b,[data-b=RB] b{font-size:calc(var(--u)*4.2*var(--k));font-weight:600}
-[data-b=A]{--c:#30d158!important}[data-b=B]{--c:#ff6961!important}[data-b=X]{--c:#64b5ff!important}[data-b=Y]{--c:#ffd60a!important}
 [data-b=RT]{--c:var(--text)!important}
 .k.on b{color:#1d1d1f}
 /* refinement */
@@ -93,11 +127,16 @@ input:checked[type=checkbox]{background:#30d158}input:checked[type=checkbox]::af
 .dpad .k{--w:10.5;background:none;box-shadow:none;-webkit-backdrop-filter:none;backdrop-filter:none}
 .dpad .k.on{background:#ffffffe6}
 .dpad::after{content:"";position:absolute;inset:40%;border-radius:50%;background:#0005;box-shadow:inset 0 1px 3px #0008}
-#pad [data-b=A],#pad [data-b=B],#pad [data-b=X],#pad [data-b=Y]{box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--c) calc(40% * var(--o)),transparent),inset 0 1px 0 #ffffff24,0 8px 24px #0006}
-#pad [data-b=A].k.on,#pad [data-b=B].k.on,#pad [data-b=X].k.on,#pad [data-b=Y].k.on{background-color:var(--c);box-shadow:0 0 calc(var(--u)*7) color-mix(in srgb,var(--c) 70%,transparent)}
 .ripple{border-color:color-mix(in srgb,var(--c) 80%,#fff)}
 #read{display:none}
-#status{background:none;box-shadow:none;-webkit-backdrop-filter:none;backdrop-filter:none;font-size:11px}
+#status{gap:9px;height:34px;padding:0 14px;font-size:13px;font-weight:600;color:var(--text)}
+#status svg{width:18px;height:18px;flex:none;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round}
+#status span{max-width:34vw;overflow:hidden;text-overflow:ellipsis}
+#status i{flex:none;width:7px;height:7px}
+#battery{font-size:12px;font-weight:500;color:var(--dim)}
+#battery:empty{display:none}
+#battery.low{color:#ff453a}
+#status.ok i{background:#30d158;box-shadow:0 0 8px #30d158}
 /* D-pad as four separate buttons */
 .dpad.split{background:none;box-shadow:none!important;-webkit-backdrop-filter:none;backdrop-filter:none}
 .dpad.split::after{display:none}
@@ -106,7 +145,6 @@ input:checked[type=checkbox]{background:#30d158}input:checked[type=checkbox]::af
 /* button help */
 #help{position:absolute;inset:0;pointer-events:none;z-index:1}
 #help span{position:absolute;translate:-50% -50%;white-space:nowrap;padding:calc(var(--u)*.7) calc(var(--u)*1.8);border-radius:99px;background:#0a84ff;color:#fff;font-size:max(10px,calc(var(--u)*2.7));font-weight:600;box-shadow:0 4px 14px #000a}
-#helpBtn[aria-pressed=true]{background:#0a84ff}
 header .k b{font-size:calc(var(--u)*4.6);font-weight:600}
 .seg{display:flex;padding:2px;border-radius:99px;background:#48484a}
 .seg label{display:block}
@@ -134,7 +172,7 @@ body.dim #shade{opacity:.8}
 </head>
 <body>
 <style>
-#splash{position:fixed;inset:0;z-index:10;background:#050507;overflow:hidden;transition:opacity .55s,scale .55s}
+#splash{color:#f5f5f7;position:fixed;inset:0;z-index:10;background:#050507;overflow:hidden;transition:opacity .55s,scale .55s}
 #splash.out{opacity:0;scale:1.06;pointer-events:none}
 #splash .art{position:absolute;left:50%;top:44%;width:min(112vh,70vw);aspect-ratio:1;translate:-50% -50%;mix-blend-mode:screen;-webkit-mask:radial-gradient(closest-side,#000 62%,transparent);mask:radial-gradient(closest-side,#000 62%,transparent);animation:art 1.3s cubic-bezier(.2,.9,.2,1) both}
 #splash .art img{width:100%;height:100%;display:block}
@@ -184,25 +222,72 @@ body.dim #shade{opacity:.8}
   <div id="read" aria-live="off">Touch any control</div>
 </main>
 
-<dialog id="set">
-  <header class="bar"><h2>Controller Settings</h2><div><button id="full">Full Screen</button><button id="editBtn">Edit Layout</button><button id="infoBtn">Info</button><button id="helpBtn" aria-label="Show what each button does" aria-pressed="false">?</button><button id="done">Done</button></div></header>
-  <div class="rows">
-    <div><div class="card">
-      <label>Haptics <span class="val"></span><input type="range" id="vib" min="0" max="3" value="2"></label>
-      <label>Button Size <span class="val"></span><input type="range" id="size" min="80" max="115" value="100"></label>
-      <label>Button Opacity <span class="val"></span><input type="range" id="op" min="10" max="100" value="100"></label>
-      <label>Camera Speed <span class="val"></span><input type="range" id="cam" min="100" max="300" step="10" value="180"></label>
-      <label>Floating Thumbsticks <input type="checkbox" id="float" checked></label>
-    </div><button id="resetSet" class="card danger">Reset Settings</button></div>
-    <div class="card">
-      <label>Button Labels <input type="checkbox" id="lab"></label>
-      <div class="opt" role="radiogroup" aria-label="Guide duration">Guide Duration<div class="seg"><label><input type="radio" name="helpTime" value="10"><span>10 s</span></label><label><input type="radio" name="helpTime" value="30"><span>30 s</span></label><label><input type="radio" name="helpTime" value="0"><span>Always</span></label></div></div>
-      <div class="opt" role="radiogroup" aria-label="D-pad style">D-pad Style<div class="seg"><label><input type="radio" name="dpadStyle" value="round"><span>Round</span></label><label><input type="radio" name="dpadStyle" value="split"><span>Buttons</span></label></div></div>
-      <label id="dimRow" hidden>Auto-Dim <input type="checkbox" id="dim"></label>
-      <label id="kbdRow" hidden>Chat Keyboard <input type="checkbox" id="kbd"></label>
-      <label id="lockRow" hidden>Screen Lock <input type="checkbox" id="lock"></label>
+<dialog id="set" aria-label="Controller settings">
+  <nav>
+    <h2>Settings</h2>
+    <div role="radiogroup" aria-label="Settings section"><label><input type="radio" name="tab" value="more" checked><span>General</span></label><label><input type="radio" name="tab" value="controls"><span>Controls</span></label><label><input type="radio" name="tab" value="camera"><span>Camera</span></label><label><input type="radio" name="tab" value="themes"><span>Themes</span></label></div>
+    <button id="helpBtn" aria-pressed="false">Show Guide<i></i></button>
+    <button id="infoBtn">Info</button>
+  </nav>
+  <section>
+    <header class="bar"><h2 id="tabTitle">General</h2><button id="done">Done</button></header>
+    <div class="pane">
+    <div class="rows" data-tab="controls" hidden>
+      <h3>Layout</h3>
+      <div class="card">
+        <div class="opt" role="radiogroup" aria-label="Layout">Layout<div class="seg"><label><input type="radio" name="slot" value="1"><span>1</span></label><label><input type="radio" name="slot" value="2"><span>2</span></label><label><input type="radio" name="slot" value="3"><span>3</span></label></div></div>
+        <button id="editBtn" class="go-row">Edit Layout<small>Move and resize ›</small></button>
+      </div>
+      <h3>Buttons</h3>
+      <div class="card">
+        <label>Button Size <span class="val"></span><input type="range" id="size" min="80" max="115" value="100"></label>
+        <label>Button Opacity <span class="val"></span><input type="range" id="op" min="10" max="100" value="100"></label>
+        <div class="opt" role="radiogroup" aria-label="D-pad style">D-pad Style<div class="seg"><label><input type="radio" name="dpadStyle" value="round"><span>Round</span></label><label><input type="radio" name="dpadStyle" value="split"><span>Buttons</span></label></div></div>
+        <label>Button Labels <input type="checkbox" id="lab"></label>
+      </div>
+      <h3>Thumbsticks</h3>
+      <div class="card">
+        <label>Floating Thumbsticks <input type="checkbox" id="float" checked></label>
+      </div>
     </div>
-  </div>
+    <div class="rows" data-tab="camera" hidden>
+      <h3>Right Stick</h3>
+      <div class="card">
+        <label>Left and Right <span class="val"></span><input type="range" id="cam" min="100" max="300" step="10" value="180"></label>
+        <label>Up and Down <span class="val"></span><input type="range" id="camY" min="100" max="300" step="10" value="180"></label>
+        <label>Invert Up and Down <input type="checkbox" id="inv"></label>
+      </div>
+      <h3>Gyro Aim</h3>
+      <div class="card">
+        <div class="opt" role="radiogroup" aria-label="Gyro Aim">Gyro Aim<div class="seg"><label><input type="radio" name="gyro" value="off"><span>Off</span></label><label><input type="radio" name="gyro" value="lt"><span>Hold LT</span></label><label><input type="radio" name="gyro" value="on"><span>Always</span></label></div></div>
+        <label>Gyro Speed <span class="val"></span><input type="range" id="gyroSpeed" min="50" max="200" step="10" value="100"></label>
+      </div>
+    </div>
+    <div class="rows" data-tab="themes" hidden></div>
+    <div class="rows" data-tab="more">
+      <h3>Feedback</h3>
+      <div class="card">
+        <label>Haptics <span class="val"></span><input type="range" id="vib" min="0" max="3" value="2"></label>
+      </div>
+      <h3>Screen</h3>
+      <div class="card">
+        <label id="dimRow" hidden>Auto-Dim <input type="checkbox" id="dim"></label>
+        <label id="lockRow" hidden>Screen Lock <input type="checkbox" id="lock"></label>
+        <button id="full" class="go-row">Full Screen<small></small></button>
+      </div>
+      <h3>Chat</h3>
+      <div class="card">
+        <label id="kbdRow" hidden>Chat Keyboard <input type="checkbox" id="kbd"></label>
+      </div>
+      <h3>Button Guide</h3>
+      <div class="card">
+        <div class="opt" role="radiogroup" aria-label="Guide duration">Guide Duration<div class="seg"><label><input type="radio" name="helpTime" value="10"><span>10 s</span></label><label><input type="radio" name="helpTime" value="30"><span>30 s</span></label><label><input type="radio" name="helpTime" value="0"><span>Always</span></label></div></div>
+      </div>
+      <button id="resetSet" class="card danger">Reset Settings</button>
+    </div>
+    </div>
+  </section>
+  <div id="pop" role="tooltip" hidden></div>
 </dialog>
 <dialog id="sure" aria-labelledby="sureTitle">
   <h2 id="sureTitle">Reset Settings?</h2>
@@ -244,8 +329,9 @@ document.querySelectorAll('.zone').forEach(z=>{
     const x=Math.cos(a)*m, y=Math.sin(a)*m;
     nub.style.transform=`translate(${x}px,${y}px)`; s.style.setProperty('--a',a*180/Math.PI+90+'deg'); s.style.setProperty('--p',m/R);
     if(len>=R!==edge){edge=len>=R; if(edge) buzz(6)}
-    const g=k==='R'?+$('#cam').value/100:1, t=Math.min(1,len*g/R);
-    axis[k]=[Math.cos(a)*t,Math.sin(a)*t]; show() };
+    const cam=k==='R', gx=cam?+$('#cam').value/100:1, gy=cam?+$('#camY').value/100:1, flip=cam&&$('#inv').checked?-1:1;
+    const ax=dx*gx/R, ay=dy*gy/R, over=Math.max(1,Math.hypot(ax,ay));
+    axis[k]=[ax/over,ay/over*flip]; show() };
   const end=e=>{ if(e.pointerId!==id) return; id=null;
     held.delete(click);
     // a short tap that stayed put arms the click for the next touch
@@ -295,18 +381,28 @@ document.querySelectorAll('dialog').forEach(d=>d.addEventListener('click',e=>{
   if(e.target!==d) return;
   const r=d.getBoundingClientRect();
   if(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom) d.close()}));
+const gyros=[...document.querySelectorAll('[name=gyro]')];
+(gyros.find(t=>t.value===localStorage.gyro)||gyros[0]).checked=true;
+gyros.forEach(t=>t.onchange=()=>localStorage.gyro=t.value);
+const tabs=[...document.querySelectorAll('[name=tab]')];
+tabs.forEach(t=>t.onchange=()=>{ document.querySelectorAll('.rows[data-tab]').forEach(r=>r.hidden=r.dataset.tab!==t.value);
+  $('#tabTitle').textContent=t.nextElementSibling.textContent; $('.pane').scrollTop=0 });
 const styles=[...document.querySelectorAll('[name=dpadStyle]')], setStyle=v=>$('.dpad').classList.toggle('split',v==='split');
 (styles.find(t=>t.value===localStorage.dpadStyle)||styles[0]).checked=true; setStyle(localStorage.dpadStyle);
 styles.forEach(t=>t.onchange=()=>{localStorage.dpadStyle=t.value; setStyle(t.value)});
 // Settings survive a restart.
-['vib','size','op','lab','cam','float'].forEach(i=>{const el=$('#'+i), box=el.type==='checkbox', ev=box?'change':'input', saved=localStorage['set-'+i];
+['vib','size','op','lab','cam','camY','inv','gyroSpeed','float'].forEach(i=>{const el=$('#'+i), box=el.type==='checkbox', ev=box?'change':'input', saved=localStorage['set-'+i];
   el.addEventListener(ev,()=>localStorage['set-'+i]=box?+el.checked:el.value);
   if(saved!==undefined){ if(box) el.checked=saved==='1'; else el.value=saved; el.dispatchEvent(new Event(ev)) }});
 
 document.querySelectorAll('input[type=range]').forEach(el=>{
   const fill=()=>{ el.style.setProperty('--f',(el.value-el.min)/(el.max-el.min));
     el.previousElementSibling.textContent=el.id==='vib'?['Off','Low','Medium','High'][el.value]:el.value+'%' };
-  el.addEventListener('input',fill); fill()});
+  el.addEventListener('input',fill); fill();
+  // A swipe that turns into scrolling must leave the value as it was.
+  let before;
+  el.addEventListener('pointerdown',()=>before=el.value);
+  el.addEventListener('pointercancel',()=>{el.value=before; el.dispatchEvent(new Event('input'))})});
 
 // Reset puts every setting back; the layout, the paired computer and the tour are left alone.
 const sure=$('#sure');
@@ -315,16 +411,41 @@ $('#keep').onclick=()=>sure.close();
 $('#doReset').onclick=()=>{
   const put=(el,ev)=>el.dispatchEvent(new Event(ev));
   document.querySelectorAll('#set input[type=range]').forEach(el=>{el.value=el.defaultValue;put(el,'input')});
-  [['lab',false],['float',true],['dim',true],['kbd',true],['lock',false]].forEach(([id,on])=>{const el=$('#'+id);el.checked=on;put(el,'change')});
-  [times[1],styles[0]].forEach(el=>{el.checked=true;put(el,'change')});
+  [['lab',false],['inv',false],['float',true],['dim',true],['kbd',true],['lock',false]].forEach(([id,on])=>{const el=$('#'+id);el.checked=on;put(el,'change')});
+  [times[1],styles[0],gyros[0]].forEach(el=>{el.checked=true;put(el,'change')});
   setHelp(false);
-  ['set-vib','set-size','set-op','set-lab','set-cam','set-float','helpTime','helpOn','dpadStyle','dim','kbd'].forEach(k=>localStorage.removeItem(k));
+  ['set-vib','set-size','set-op','set-lab','set-cam','set-camY','set-inv','set-gyroSpeed','set-float','gyro','helpTime','helpOn','dpadStyle','dim','kbd'].forEach(k=>localStorage.removeItem(k));
   sure.close()};
+
+// An (i) after each setting's name says what it does.
+const TIPS={float:'Each stick appears where your thumb lands.',
+  cam:'Higher means less thumb travel to turn at full speed. It does not raise the top speed.',
+  inv:'Push up to look down, and down to look up.',gyro:'Tilt the phone to move the camera, either while holding LT or all the time.',
+  dim:'Dims the screen after 10 seconds without a touch.',lock:'Pins Skypad so a swipe cannot leave it. Turn off before installing updates.',
+  kbd:'Tapping Chat opens a keyboard that types on your computer. US English only.'};
+const pop=$('#pop'); let tipFor=null;
+const hideTip=()=>{pop.hidden=true;tipFor=null};
+const showTip=(icon,text)=>{ if(tipFor===icon) return hideTip(); tipFor=icon; pop.textContent=text; pop.hidden=true; pop.hidden=false;
+  const r=icon.getBoundingClientRect(), mid=r.x+r.width/2, w=pop.offsetWidth, h=pop.offsetHeight;
+  const left=Math.max(10,Math.min(innerWidth-w-10,mid-w/2)), up=r.bottom+10+h>innerHeight-8;
+  pop.classList.toggle('up',up); pop.style.left=left+'px'; pop.style.top=(up?r.top-h-10:r.bottom+10)+'px'; pop.style.setProperty('--x',mid-left+'px') };
+for(const [key,text] of Object.entries(TIPS)){
+  const el=$('#'+key)||$(`#set [name=${key}]`), row=el.closest('button,.opt')||el.closest('label');
+  const icon=document.createElement('span'); icon.className='i'; icon.textContent='i'; icon.tabIndex=0;
+  icon.setAttribute('role','button'); icon.setAttribute('aria-label',text);
+  const name=[...row.childNodes].find(n=>n.nodeType===3&&n.textContent.trim());
+  name.textContent=name.textContent.trim(); name.after(icon);
+  // the icon must not also press the row it sits in
+  icon.addEventListener('click',e=>{e.preventDefault();e.stopPropagation();showTip(icon,text)}); }
+dlg.addEventListener('click',hideTip); dlg.addEventListener('close',hideTip); $('.pane').addEventListener('scroll',hideTip);
 
 // Layout editor: drag controls, resize the selected one. Positions are kept as % of the screen.
 const movable=[...document.querySelectorAll('#pad>.k,.stick,.dpad')], key=el=>el.id||el.dataset.b||'dpad';
 const original=movable.map(el=>[el.style.left,el.style.top]);
-let layout={}; try{layout=JSON.parse(localStorage.layout||'{}')}catch{}
+// Three saved layouts. The first keeps its old name so an existing one carries over.
+const slotKey=()=>+localStorage.slot>1?'layout'+localStorage.slot:'layout';
+const readLayout=()=>{try{return JSON.parse(localStorage[slotKey()]||'{}')}catch{return {}}};
+let layout=readLayout();
 let editing=false, picked=null, drag=null;
 const applyLayout=()=>{ movable.forEach((el,i)=>{ const v=layout[key(el)];
     el.style.left=v?v.x+'%':original[i][0]; el.style.top=v?v.y+'%':original[i][1]; el.style.scale=v?v.s:'';
@@ -333,7 +454,7 @@ const applyLayout=()=>{ movable.forEach((el,i)=>{ const v=layout[key(el)];
   if(!help.hidden) drawHelp() };
 const entry=el=>layout[key(el)]||(layout[key(el)]={x:parseFloat(el.style.left),y:parseFloat(el.style.top),s:1});
 const select=el=>{picked&&picked.classList.remove('sel'); picked=el; el&&el.classList.add('sel')};
-const setEditing=on=>{editing=on; document.body.classList.toggle('editing',on); $('#editBar').hidden=!on; if(on) setHelp(false); else {select(null); localStorage.layout=JSON.stringify(layout)}};
+const setEditing=on=>{editing=on; document.body.classList.toggle('editing',on); $('#editBar').hidden=!on; if(on) setHelp(false); else {select(null); localStorage[slotKey()]=JSON.stringify(layout)}};
 ['pointerdown','pointermove','pointerup','pointercancel'].forEach(t=>pad.addEventListener(t,e=>{
   if(!editing) return; e.stopPropagation(); e.preventDefault();
   if(t==='pointerdown'){ const el=movable.find(m=>m===e.target||m.contains(e.target)); if(!el) return; select(el);
@@ -348,6 +469,9 @@ $('#smaller').onclick=()=>resize(-.08); $('#bigger').onclick=()=>resize(.08);
 $('#resetLayout').onclick=()=>{layout={};select(null);applyLayout()};
 $('#saveLayout').onclick=()=>setEditing(false);
 applyLayout();
+const slots=[...document.querySelectorAll('[name=slot]')];
+(slots.find(t=>t.value===localStorage.slot)||slots[0]).checked=true;
+slots.forEach(t=>t.onchange=()=>{localStorage.slot=t.value; layout=readLayout(); select(null); applyLayout()});
 addEventListener('contextmenu',e=>e.preventDefault());
 </script>
 </body>

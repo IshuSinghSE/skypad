@@ -17,3 +17,4 @@ Skypad used about 200 MB, measured with `adb shell dumpsys meminfo com.skypad.ap
 ## To verify
 - Chat keyboard: the Mac ignores the phone's keyboard part, so `mac/typing.swift` (see mac/README.md) types it. Works in Notes and Genshin chat (checked 2026-12-29).
 - Splash, tour and Info were checked in Chrome only, not on the phone.
+- Gyro aim (added 2026-12-30): direction confirmed right in Genshin.

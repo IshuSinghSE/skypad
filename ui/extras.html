@@ -18,7 +18,9 @@
 #info .acts{display:flex;gap:8px;margin:12px 0 10px}
 #info .acts button{flex:1;height:40px;border-radius:99px;background:#3a3a3c;font-weight:600;font-size:14px}
 #info footer{text-align:center;font-size:10px;color:#636366}
-#type{position:fixed;left:50%;top:4%;translate:-50%;z-index:6;display:flex;gap:8px;width:min(620px,86vw);padding:8px;border-radius:99px;background:#2c2c2e;box-shadow:0 12px 40px #000a}
+#quick{display:flex;flex-wrap:wrap;justify-content:center;gap:6px;width:100%}
+#type #quick button{background:#3a3a3c;padding:6px 13px}
+#type{flex-wrap:wrap;border-radius:26px!important;position:fixed;left:50%;top:4%;translate:-50%;z-index:6;display:flex;gap:8px;width:min(620px,86vw);padding:8px;border-radius:99px;background:#2c2c2e;box-shadow:0 12px 40px #000a}
 #type[hidden],#tour[hidden]{display:none}
 #type input{flex:1;min-width:0;border:0;outline:0;padding:0 14px;border-radius:99px;background:#1c1c1e;color:#fff;font:inherit;font-size:15px;user-select:text;-webkit-user-select:text}
 @media (prefers-reduced-motion:reduce){</style>
@@ -37,4 +39,4 @@
   <footer>Version 0.1 · MacGamepad report layout (MIT) · Inter (OFL)</footer>
 </dialog>
 
-<div id="type" hidden><input id="msg" placeholder="Message" autocomplete="off" enterkeyhint="send" aria-label="Message"><button id="sendMsg" class="go">Send</button><button id="closeType">Close</button></div>
+<div id="type" hidden><div id="quick"><button>Hi!</button><button>Thanks!</button><button>Follow me</button><button>Wait a moment</button><button>Good game</button></div><input id="msg" placeholder="Message" autocomplete="off" enterkeyhint="send" aria-label="Message"><button id="sendMsg" class="go">Send</button><button id="closeType">Close</button></div>
