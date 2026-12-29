@@ -1,0 +1,8 @@
+<resources>
+  <!-- The system splash is only the app colour; the animated one is drawn by the page. -->
+  <style name="App" parent="@android:style/Theme.DeviceDefault.NoActionBar.Fullscreen">
+    <item name="android:windowBackground">@color/bg</item>
+    <item name="android:windowSplashScreenBackground">@color/bg</item>
+    <item name="android:windowSplashScreenAnimatedIcon">@android:color/transparent</item>
+  </style>
+</resources>

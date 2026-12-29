@@ -1,0 +1,40 @@
+<!-- Splash, guided tour, Info and chat keyboard. Added to index.html at build time. -->
+<style>
+#tour{position:fixed;inset:0;z-index:8;touch-action:none}
+#spot{position:absolute;border-radius:28px;box-shadow:0 0 0 2px #0a84ff,0 0 0 9999px #000b;transition:all .45s cubic-bezier(.2,.8,.2,1)}
+#tip{position:absolute;left:50%;translate:-50%;width:min(360px,70vw);padding:14px 16px;border-radius:22px;background:#2c2c2e;box-shadow:0 18px 50px #000a}
+#tip h3{margin:0 0 4px;font-size:16px;font-weight:600}
+#tip p{margin:0 0 10px;font-size:13px;line-height:1.45;color:#c7c7cc}
+#tip div{display:flex;justify-content:space-between;align-items:center;font-size:12px;color:#8e8e93}
+#tip button,#type button{color:#fff;padding:7px 16px;border-radius:99px;background:#48484a;font-weight:600;font-size:13px}
+#tip button.go,#type button.go{background:#0a84ff}
+#info{width:min(620px,92vw);padding:16px}
+#info .bar{align-items:center;margin-bottom:12px}
+#info .bar p{margin:2px 0 0;font-size:12px;color:#8e8e93}
+#info .tiles{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+#info .tiles div{padding:11px 14px;border-radius:16px;background:#2c2c2e}
+#info h3{margin:0 0 3px;font-size:14px;font-weight:600}
+#info .tiles p{margin:0;font-size:12px;line-height:1.4;color:#aeaeb2}
+#info .acts{display:flex;gap:8px;margin:12px 0 10px}
+#info .acts button{flex:1;height:40px;border-radius:99px;background:#3a3a3c;font-weight:600;font-size:14px}
+#info footer{text-align:center;font-size:10px;color:#636366}
+#type{position:fixed;left:50%;top:4%;translate:-50%;z-index:6;display:flex;gap:8px;width:min(620px,86vw);padding:8px;border-radius:99px;background:#2c2c2e;box-shadow:0 12px 40px #000a}
+#type[hidden],#tour[hidden]{display:none}
+#type input{flex:1;min-width:0;border:0;outline:0;padding:0 14px;border-radius:99px;background:#1c1c1e;color:#fff;font:inherit;font-size:15px;user-select:text;-webkit-user-select:text}
+@media (prefers-reduced-motion:reduce){</style>
+
+<div id="tour" hidden><div id="spot"></div><div id="tip" role="dialog" aria-live="polite"><h3></h3><p></p><div><button id="skip">Skip</button><span></span><button id="next" class="go">Next</button></div></div></div>
+
+<dialog id="info">
+  <header class="bar"><div><h2>Skypad</h2><p>Your phone. Your controller.</p></div><button id="infoDone">Done</button></header>
+  <div class="tiles">
+    <div><h3>Connect</h3><p>Tap the status line and pick your computer. It reconnects next time.</p></div>
+    <div><h3>Stick Click</h3><p>Tap a stick, then touch it again quickly.</p></div>
+    <div><h3>Your Layout</h3><p>Settings, then Edit Layout, to move and resize.</p></div>
+    <div id="infoChat" hidden><h3>Chat</h3><p>Tap Chat to type. Send presses Return. US English only.</p></div>
+  </div>
+  <div class="acts"><button id="tourBtn">Take the Tour</button></div>
+  <footer>Version 0.1 · MacGamepad report layout (MIT) · Inter (OFL)</footer>
+</dialog>
+
+<div id="type" hidden><input id="msg" placeholder="Message" autocomplete="off" enterkeyhint="send" aria-label="Message"><button id="sendMsg" class="go">Send</button><button id="closeType">Close</button></div>

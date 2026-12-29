@@ -1,0 +1,308 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
+<title>Skypad controller</title>
+<meta name="claude:search" content="Skypad is a prototype on-screen game controller for a phone held sideways. It has two thumbsticks, a D-pad, A B X Y, bumpers, triggers and settings, on a dark frosted-glass screen. It is a design preview and is not connected to a computer.">
+<style>
+@font-face{font-family:Inter;font-weight:400;src:url(Inter-Regular.ttf)}
+@font-face{font-family:Inter;font-weight:500;src:url(Inter-Medium.ttf)}
+@font-face{font-family:Inter;font-weight:600 700;src:url(Inter-SemiBold.ttf)}
+:root{--bg:#000;--text:#f5f5f7;--dim:#98989d;--glass:#ffffff14;--line:#ffffff1f;--blue:#0a84ff;--brass:#f5f5f7;
+  --jade:#30d158;--coral:#ff6961;--sky:#64b5ff;--violet:#c7a0ff;--u:min(1vh,.52vw);--k:1;--o:1}
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent;user-select:none;-webkit-user-select:none}
+html,body{height:100%;overflow:hidden;overscroll-behavior:none;background:var(--bg);color:var(--text);font:500 14px Inter,-apple-system,Roboto,system-ui,sans-serif;-webkit-font-smoothing:antialiased}
+body{background:radial-gradient(70% 90% at 8% 100%,#0a3a6b66,transparent 70%),radial-gradient(70% 90% at 94% 92%,#3b256666,transparent 70%),#050507}
+#pad{position:fixed;inset:0;touch-action:none;--glass:rgb(255 255 255/calc(.08*var(--o)));--line:rgb(255 255 255/calc(.12*var(--o)))}
+/* Visibility fades the button shapes only; letters and icons stay at full strength. */
+#pad .k,#pad .stick,#pad .dpad{box-shadow:inset 0 0 0 .5px var(--line),inset 0 1px 0 rgb(255 255 255/calc(.14*var(--o))),0 8px 24px rgb(0 0 0/calc(.4*var(--o)))}
+#pad .nub{opacity:var(--o)}
+#pad .dpad .k{box-shadow:none}
+button{font:inherit;color:inherit;border:0;background:none;cursor:pointer;touch-action:none}
+button:focus-visible,input:focus-visible{outline:2px solid var(--blue);outline-offset:3px}
+.k,.stick,#status{background:var(--glass);box-shadow:inset 0 0 0 .5px var(--line),inset 0 1px 0 #ffffff24,0 8px 24px #0006;-webkit-backdrop-filter:blur(24px) saturate(180%);backdrop-filter:blur(24px) saturate(180%)}
+.k{position:absolute;translate:-50% -50%;display:grid;place-content:center;justify-items:center;gap:calc(var(--u)*.5);width:calc(var(--w)*var(--u)*var(--k));height:calc(var(--h,var(--w))*var(--u)*var(--k));border-radius:99px;transition:transform .25s cubic-bezier(.3,1.5,.5,1),background-color .2s;--c:var(--text)}
+.k b{font-weight:500;font-size:calc(var(--u)*3.6*var(--k));line-height:1;color:var(--c)}
+.k small{font-size:calc(var(--u)*2.4*var(--k));color:var(--dim);letter-spacing:.01em}
+.k:has(>em){padding-top:calc(var(--u)*1.8)}[data-b$=T],[data-b=LB],[data-b=RB]{padding-top:0!important}.k em{position:absolute;top:7%;font-style:normal;font-size:calc(var(--u)*2.2*var(--k));font-weight:600;color:var(--dim)}
+.k svg{width:calc(var(--u)*5.6*var(--k));height:calc(var(--u)*5.6*var(--k));fill:none;stroke:var(--c);stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round}
+.k[data-b=B] svg{width:calc(var(--u)*7.4*var(--k));height:calc(var(--u)*7.4*var(--k))}
+.nolabel .k small{display:none}
+.k.on{transform:scale(.91);background-color:#ffffffe6;transition-duration:.05s}
+.k.on b,.k.on small,.k.on em{color:#1d1d1f}.k.on svg{stroke:#1d1d1f}
+[data-b$=T],[data-b=LB],[data-b=RB]{grid-auto-flow:column;align-items:center;column-gap:calc(var(--u)*1.6)}
+[data-b$=T] em,[data-b=LB] em,[data-b=RB] em{position:static;font-size:calc(var(--u)*2.8*var(--k))}
+.ripple{position:absolute;translate:-50% -50%;border:1px solid #ffffff80;border-radius:50%;pointer-events:none;animation:r .4s ease-out forwards}
+@keyframes r{from{width:calc(var(--u)*10);height:calc(var(--u)*10);opacity:.8}to{width:calc(var(--u)*26);height:calc(var(--u)*26);opacity:0}}
+.zone{position:absolute;bottom:0;height:68%;width:30%}
+.stick{position:absolute;translate:-50% -50%;width:calc(var(--u)*32*var(--k));aspect-ratio:1;border-radius:50%;pointer-events:none}
+.stick::before{content:"";position:absolute;inset:0;border-radius:50%;background:conic-gradient(from calc(var(--a,0deg) - 30deg),transparent,#fff 30deg,transparent 60deg);mask:radial-gradient(farthest-side,transparent calc(100% - 2px),#000 0);-webkit-mask:radial-gradient(farthest-side,transparent calc(100% - 2px),#000 0);opacity:var(--p,0)}
+.nub{position:absolute;inset:27%;border-radius:50%;background:linear-gradient(#fdfdff,#c9c9d1);box-shadow:0 10px 24px #0009,inset 0 -1px 2px #0003;transition:transform .3s cubic-bezier(.3,1.5,.5,1)}
+.stick.live .nub{transition:none}
+.dpad{position:absolute;translate:-50% -50%;width:calc(var(--u)*28*var(--k));aspect-ratio:1}
+.dpad .k{--w:9.6}.dpad .k b{font-size:calc(var(--u)*2.4*var(--k))}
+.halo{display:none}
+header{position:absolute;top:4%;left:50%;translate:-50%;display:flex;flex-direction:column;align-items:center;gap:calc(var(--u)*3.5)}
+.row{display:flex;gap:calc(var(--u)*2.5)}
+header .k{position:static;translate:none}
+header .k svg{width:calc(var(--u)*4.6);height:calc(var(--u)*4.6)}
+#status{display:flex;gap:8px;align-items:center;font-size:12px;color:var(--dim);white-space:nowrap;padding:6px 14px;border-radius:99px}
+#status i{width:6px;height:6px;border-radius:50%;background:#ff9f0a}
+#read{position:absolute;bottom:3%;left:50%;translate:-50%;font-size:11px;color:var(--dim);opacity:.7;white-space:nowrap;font-variant-numeric:tabular-nums}
+dialog{margin:auto;width:min(360px,92vw);max-height:94vh;overflow:auto;padding:14px 16px 16px;border:0;border-radius:24px;background:#1c1c1ef2;color:var(--text);box-shadow:inset 0 0 0 .5px var(--line),0 30px 80px #000a}
+dialog::backdrop{background:#0006;-webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px)}
+#set{width:min(680px,92vw)}
+.bar{position:static;translate:none;display:flex;flex-direction:row;justify-content:space-between;align-items:center;gap:12px;margin:0 0 12px;padding:0 4px}
+.bar h2{font-size:17px;font-weight:600}
+.bar div{display:flex;gap:8px}
+.bar button{padding:7px 16px;border-radius:99px;background:#3a3a3c;font-size:14px;font-weight:600}
+#done{background:var(--blue)}
+.rows{display:grid;grid-template-columns:1fr 1fr;gap:12px;align-items:start}
+.card{border-radius:16px;background:#2c2c2e;overflow:hidden}
+.card>label,.card>.opt{display:flex;justify-content:space-between;align-items:center;gap:12px;height:50px;padding:0 14px;font-size:14px;font-weight:400;white-space:nowrap}
+.card>*+*{border-top:.5px solid var(--line)}
+input[type=range]{width:130px;accent-color:var(--blue)}
+input[type=checkbox]{appearance:none;-webkit-appearance:none;width:51px;height:31px;flex:none;border-radius:99px;background:#48484a;position:relative;transition:background .2s}
+input[type=checkbox]::after{content:"";position:absolute;width:27px;height:27px;top:2px;left:2px;border-radius:50%;background:#fff;box-shadow:0 2px 6px #0005;transition:translate .2s}
+input:checked[type=checkbox]{background:#30d158}input:checked[type=checkbox]::after{translate:20px}
+#turn{display:none;position:fixed;inset:0;place-content:center;text-align:center;padding:30px;background:#000;font-size:20px;z-index:2}
+@media (orientation:portrait){#turn{display:grid}}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}.ripple{display:none}}
+/* standard key letters */
+[data-b=A],[data-b=B],[data-b=X],[data-b=Y],[data-b$=T],[data-b=LB],[data-b=RB]{padding-top:0!important;column-gap:calc(var(--u)*2)}
+[data-b=A] b,[data-b=B] b,[data-b=X] b,[data-b=Y] b{font-size:calc(var(--u)*6.4*var(--k));font-weight:600}
+[data-b$=T] b,[data-b=LB] b,[data-b=RB] b{font-size:calc(var(--u)*4.2*var(--k));font-weight:600}
+[data-b=A]{--c:#30d158!important}[data-b=B]{--c:#ff6961!important}[data-b=X]{--c:#64b5ff!important}[data-b=Y]{--c:#ffd60a!important}
+[data-b=RT]{--c:var(--text)!important}
+.k.on b{color:#1d1d1f}
+/* refinement */
+.dpad{border-radius:50%;background:var(--glass);box-shadow:inset 0 0 0 .5px var(--line),inset 0 1px 0 #ffffff24,0 8px 24px #0006}
+.dpad .k{--w:10.5;background:none;box-shadow:none;-webkit-backdrop-filter:none;backdrop-filter:none}
+.dpad .k.on{background:#ffffffe6}
+.dpad::after{content:"";position:absolute;inset:40%;border-radius:50%;background:#0005;box-shadow:inset 0 1px 3px #0008}
+#pad [data-b=A],#pad [data-b=B],#pad [data-b=X],#pad [data-b=Y]{box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--c) calc(40% * var(--o)),transparent),inset 0 1px 0 #ffffff24,0 8px 24px #0006}
+#pad [data-b=A].k.on,#pad [data-b=B].k.on,#pad [data-b=X].k.on,#pad [data-b=Y].k.on{background-color:var(--c);box-shadow:0 0 calc(var(--u)*7) color-mix(in srgb,var(--c) 70%,transparent)}
+.ripple{border-color:color-mix(in srgb,var(--c) 80%,#fff)}
+#read{display:none}
+#status{background:none;box-shadow:none;-webkit-backdrop-filter:none;backdrop-filter:none;font-size:11px}
+/* button help */
+#help{position:absolute;inset:0;pointer-events:none;z-index:1}
+#help span{position:absolute;translate:-50% -50%;white-space:nowrap;padding:calc(var(--u)*.7) calc(var(--u)*1.8);border-radius:99px;background:#0a84ff;color:#fff;font-size:max(10px,calc(var(--u)*2.7));font-weight:600;box-shadow:0 4px 14px #000a}
+#helpBtn[aria-pressed=true]{background:#0a84ff}
+header .k b{font-size:calc(var(--u)*4.6);font-weight:600}
+.seg{display:flex;padding:2px;border-radius:99px;background:#48484a}
+.seg label{display:block}
+.seg input{position:absolute;opacity:0;pointer-events:none}
+.seg span{display:block;padding:6px 12px;border-radius:99px;font-size:13px;white-space:nowrap;cursor:pointer;transition:background .2s}
+.seg input:checked+span{background:var(--blue);font-weight:600}
+.seg input:focus-visible+span{outline:2px solid var(--blue);outline-offset:2px}
+#hostList button{display:flex;justify-content:space-between;align-items:center;gap:12px;width:100%;height:46px;padding:0 14px;text-align:left;font-size:14px;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+#hostList button:last-child{color:#64b5ff}
+#hostList button.cur{background:rgb(10 132 255/.18)}
+#hostList span{overflow:hidden;text-overflow:ellipsis}
+#hostList small{font-size:13px;color:#64b5ff;flex:none}
+#shade{position:fixed;inset:0;background:#000;opacity:0;pointer-events:none;z-index:3;transition:opacity .4s}
+body.dim #shade{opacity:.8}
+#editBar{position:fixed;left:50%;top:4%;translate:-50%;display:flex;gap:8px;align-items:center;padding:8px 10px 8px 16px;border-radius:99px;background:#2c2c2e;font-size:13px;white-space:nowrap;z-index:4}
+#editBar button{min-width:36px;padding:7px 14px;border-radius:99px;background:#48484a;font-weight:600}
+#editBar #saveLayout{background:var(--blue)}
+#editBar[hidden]{display:none}
+.editing header{visibility:hidden}
+.editing .zone{pointer-events:none}
+.editing .stick{pointer-events:auto}
+.editing #pad>.k,.editing .stick,.editing .dpad{outline:1.5px dashed #ffffff66;outline-offset:2px}
+.editing .sel{outline:2.5px solid var(--blue)!important}
+</style>
+</head>
+<body>
+<style>
+#splash{position:fixed;inset:0;z-index:10;background:#050507;overflow:hidden;transition:opacity .55s,scale .55s}
+#splash.out{opacity:0;scale:1.06;pointer-events:none}
+#splash .art{position:absolute;left:50%;top:44%;width:min(112vh,70vw);aspect-ratio:1;translate:-50% -50%;mix-blend-mode:screen;-webkit-mask:radial-gradient(closest-side,#000 62%,transparent);mask:radial-gradient(closest-side,#000 62%,transparent);animation:art 1.3s cubic-bezier(.2,.9,.2,1) both}
+#splash .art img{width:100%;height:100%;display:block}
+#splash i{position:absolute;left:50%;top:33.8%;width:34%;aspect-ratio:1;translate:-50% -50%;border-radius:50%;background:radial-gradient(closest-side,#fff,#8fb4ff55 30%,transparent);mix-blend-mode:screen;animation:flare 1.1s .7s ease-out both}
+#splash div.name{position:absolute;left:0;right:0;bottom:9%;text-align:center}
+#splash h1{margin:0;font-size:30px;font-weight:600;letter-spacing:.02em;animation:word .8s .8s cubic-bezier(.2,.8,.2,1) both}
+#splash p{margin:4px 0 0;font-size:13px;color:#8e8e93;animation:word .8s 1s cubic-bezier(.2,.8,.2,1) both}
+@keyframes art{from{opacity:0;scale:.72;filter:blur(18px) brightness(.4)}}
+@keyframes flare{0%{opacity:0;scale:.2}35%{opacity:1;scale:1}100%{opacity:0;scale:1.4}}
+@keyframes word{from{opacity:0;translate:0 14px;filter:blur(8px)}}
+@media (prefers-reduced-motion:reduce){#splash *{animation:none!important}#splash i{display:none}}
+</style>
+<div id="splash" aria-hidden="true"><div class="art"><img src="splash.jpg" alt=""><i></i></div><div class="name"><h1>Skypad</h1><p>Your phone. Your controller.</p></div></div>
+<main id="pad" class="nolabel">
+  <div class="zone" data-s="L" style="left:0"></div>
+  <div class="zone" data-s="R" style="left:46%;width:30%"></div>
+  <div class="stick" id="sL" style="left:15%;top:68%"><div class="nub"></div></div>
+  <div class="stick" id="sR" style="left:66%;top:74%"><div class="nub"></div></div>
+
+  <button class="k" data-b="LT" style="left:8%;top:11%;--w:26;--h:12"><b>LT</b><small>Aim</small></button>
+  <button class="k" data-b="LB" style="left:21%;top:21%;--w:29;--h:11"><b>LB</b><small>Gadget</small></button>
+  <button class="k" data-b="RT" style="left:92%;top:11%;--w:26;--h:12;--c:var(--violet)"><b>RT</b><small>Skill</small></button>
+  <button class="k" data-b="RB" style="left:79%;top:21%;--w:29;--h:11"><b>RB</b><small>Sprint</small></button>
+
+  <div class="dpad" style="left:33%;top:66%">
+    <button class="k" data-b="Up" aria-label="D-pad up" style="left:50%;top:16%"><b>▲</b></button>
+    <button class="k" data-b="Left" aria-label="D-pad left" style="left:16%;top:50%"><b>◀</b></button>
+    <button class="k" data-b="Right" aria-label="D-pad right" style="left:84%;top:50%"><b>▶</b></button>
+    <button class="k" data-b="Down" aria-label="D-pad down" style="left:50%;top:84%"><b>▼</b></button>
+  </div>
+
+  <div class="halo"></div>
+  <button class="k" data-b="Y" style="left:86%;top:43%;--w:16;--c:var(--violet)"><b>Y</b><small>Burst</small></button>
+  <button class="k" data-b="X" style="left:78.5%;top:58%;--w:16;--c:var(--sky)"><b>X</b><small>Interact</small></button>
+  <button class="k" data-b="B" style="left:calc(93.5% - 1.45px);top:58%;--w:20;--c:var(--coral)"><b>B</b><small>Attack</small></button>
+  <button class="k" data-b="A" style="left:86%;top:74%;--w:17;--c:var(--jade)"><b>A</b><small>Jump</small></button>
+
+  <header>
+    <div id="status"><i></i>Preview, not connected</div>
+    <div class="row">
+      <button class="k" data-b="View" aria-label="View" style="--w:10"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="8" width="12" height="12" rx="2.5"/><path d="M8 8V6a2 2 0 012-2h8a2 2 0 012 2v8a2 2 0 01-2 2h-2"/></svg></button>
+      <button class="k" id="gear" aria-label="Controller settings" style="--w:10"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 8h9M19 8h1M4 16h1M11 16h9"/><circle cx="16" cy="8" r="2.5"/><circle cx="8" cy="16" r="2.5"/></svg></button>
+      <button class="k" data-b="Menu" aria-label="Menu" style="--w:10"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 7h14M5 12h14M5 17h14"/></svg></button>
+    </div>
+  </header>
+  <div id="help" hidden></div>
+  <div id="read" aria-live="off">Touch any control</div>
+</main>
+
+<dialog id="set">
+  <header class="bar"><h2>Controller Settings</h2><div><button id="full">Full Screen</button><button id="editBtn">Edit Layout</button><button id="infoBtn">Info</button><button id="helpBtn" aria-label="Show what each button does" aria-pressed="false">?</button><button id="done">Done</button></div></header>
+  <div class="rows">
+    <div class="card">
+      <label>Haptics <input type="range" id="vib" min="0" max="3" value="2"></label>
+      <label>Button Size <input type="range" id="size" min="80" max="115" value="100"></label>
+      <label>Button Opacity <input type="range" id="op" min="10" max="100" value="100"></label>
+      <label>Floating Thumbsticks <input type="checkbox" id="float" checked></label>
+    </div>
+    <div class="card">
+      <label>Button Labels <input type="checkbox" id="lab"></label>
+      <div class="opt" role="radiogroup" aria-label="Guide duration">Guide Duration<div class="seg"><label><input type="radio" name="helpTime" value="10"><span>10 s</span></label><label><input type="radio" name="helpTime" value="30"><span>30 s</span></label><label><input type="radio" name="helpTime" value="0"><span>Always</span></label></div></div>
+      <label id="dimRow" hidden>Auto-Dim <input type="checkbox" id="dim"></label>
+      <label id="kbdRow" hidden>Chat Keyboard <input type="checkbox" id="kbd"></label>
+      <label id="lockRow" hidden>Screen Lock <input type="checkbox" id="lock"></label>
+    </div>
+  </div>
+</dialog>
+<dialog id="hosts">
+  <header class="bar"><h2>Devices</h2><div><button id="hostsDone">Cancel</button></div></header>
+  <div id="hostList" class="card"></div>
+</dialog>
+<div id="shade"></div>
+<div id="editBar" hidden><span>Drag to Move</span><button id="smaller" aria-label="Make smaller">−</button><button id="bigger" aria-label="Make bigger">+</button><button id="resetLayout">Reset</button><button id="saveLayout">Done</button></div>
+<div id="turn">Turn your phone sideways to play.</div>
+
+<script>
+const $=s=>document.querySelector(s), pad=$('#pad'), held=new Set(), axis={L:[0,0],R:[0,0]};
+let level=2, floating=true;
+const buzz=ms=>{ if(level&&navigator.vibrate) navigator.vibrate(ms*level) };
+const show=()=>{const f=a=>a.map(v=>v.toFixed(1)).join(', ');
+  $('#read').textContent=`${[...held].join(' + ')||'No buttons'}   L ${f(axis.L)}   R ${f(axis.R)}`};
+
+document.querySelectorAll('.k[data-b]').forEach(el=>{
+  const ids=new Set(), name=el.dataset.b;
+  const up=e=>{ids.delete(e.pointerId); if(!ids.size&&el.classList.contains('on')){el.classList.remove('on');held.delete(name);buzz(4);show()}};
+  el.addEventListener('pointerdown',e=>{e.preventDefault();el.setPointerCapture(e.pointerId);ids.add(e.pointerId);
+    el.classList.add('on');held.add(name);buzz(/T$/.test(name)?18:10);show();
+    const r=el.getBoundingClientRect(), d=document.createElement('span'), p=pad.getBoundingClientRect();
+    d.className='ripple';d.style.cssText=`left:${r.x+r.width/2-p.x}px;top:${r.y+r.height/2-p.y}px;--c:${getComputedStyle(el).getPropertyValue('--c')}`;
+    pad.append(d);d.onanimationend=()=>d.remove()});
+  ['pointerup','pointercancel','lostpointercapture'].forEach(t=>el.addEventListener(t,up));
+});
+
+document.querySelectorAll('.zone').forEach(z=>{
+  const k=z.dataset.s, s=$('#s'+k), nub=s.firstElementChild;
+  let id=null, c, edge=false, home, downAt=0, from, tapAt=-1e9;
+  const click=k+'3';
+  const move=e=>{ if(e.pointerId!==id) return;
+    const R=s.offsetWidth*.36*(+s.style.scale||1), dx=e.clientX-c[0], dy=e.clientY-c[1], len=Math.hypot(dx,dy), m=Math.min(len,R), a=Math.atan2(dy,dx);
+    const x=Math.cos(a)*m, y=Math.sin(a)*m;
+    nub.style.transform=`translate(${x}px,${y}px)`; s.style.setProperty('--a',a*180/Math.PI+90+'deg'); s.style.setProperty('--p',m/R);
+    if(len>=R!==edge){edge=len>=R; if(edge) buzz(6)}
+    axis[k]=[x/R,y/R]; show() };
+  const end=e=>{ if(e.pointerId!==id) return; id=null;
+    held.delete(click);
+    // a short tap that stayed put arms the click for the next touch
+    tapAt=performance.now()-downAt<220&&Math.hypot(e.clientX-from[0],e.clientY-from[1])<14?performance.now():-1e9; s.classList.remove('live'); nub.style.transform=''; s.style.setProperty('--p',0);
+    [s.style.left,s.style.top]=home; axis[k]=[0,0]; edge=false; show() };
+  z.addEventListener('pointerdown',e=>{ if(id!==null) return; id=e.pointerId; z.setPointerCapture(id); s.classList.add('live');
+    const p=pad.getBoundingClientRect();
+    home=[s.style.left,s.style.top]; downAt=performance.now(); from=[e.clientX,e.clientY];
+    if(downAt-tapAt<300){held.add(click);buzz(18);tapAt=-1e9}
+    if(floating){s.style.left=e.clientX-p.x+'px'; s.style.top=e.clientY-p.y+'px'}
+    const r=s.getBoundingClientRect(); c=[r.x+r.width/2,r.y+r.height/2]; buzz(5); move(e) });
+  z.addEventListener('pointermove',move);
+  ['pointerup','pointercancel','lostpointercapture'].forEach(t=>z.addEventListener(t,end));
+});
+
+const root=document.documentElement.style, dlg=$('#set');
+$('#gear').onclick=()=>dlg.showModal();
+$('#done').onclick=()=>dlg.close();
+$('#vib').oninput=e=>{level=+e.target.value;buzz(20)};
+$('#size').oninput=e=>root.setProperty('--k',e.target.value/100);
+$('#op').oninput=e=>root.setProperty('--o',e.target.value/100);
+$('#lab').onchange=e=>pad.classList.toggle('nolabel',!e.target.checked);
+$('#float').onchange=e=>floating=e.target.checked;
+$('#full').onclick=async()=>{try{await document.documentElement.requestFullscreen();await screen.orientation.lock('landscape')}catch{}};
+// What each control does in Genshin. Third value: where the tag sits, -1 top edge, 1 bottom edge.
+const HELP=[['[data-b=LT]','Aim',1],['[data-b=LB]','Hold: +X gadget, +B food',1],['[data-b=RT]','Elemental skill',1],['[data-b=RB]','Sprint',1],
+  ['[data-b=Y]','Burst',-1],['[data-b=X]','Pick up, talk',1],['[data-b=B]','Attack',1],['[data-b=A]','Jump',1],
+  ['#sL','Move · double-tap: click',.6],['#sR','Camera · double-tap: click',.6],['.dpad','Switch character',.6],
+  ['[data-b=View]','Chat',1],['#gear','Settings',1],['[data-b=Menu]','Menu',1]];
+const help=$('#help'), helpBtn=$('#helpBtn'), times=[...document.querySelectorAll('[name=helpTime]')];
+const helpSecs=()=>+times.find(t=>t.checked).value;
+let helpTimer;
+const drawHelp=()=>{ help.textContent=''; const p=pad.getBoundingClientRect();
+  for(const [sel,text,at] of HELP){ const r=$(sel).getBoundingClientRect(), t=document.createElement('span');
+    t.textContent=text; t.style.left=r.x+r.width/2-p.x+'px'; t.style.top=r.y+r.height/2+at*r.height/2-p.y+'px'; help.append(t) } };
+const setHelp=on=>{ clearTimeout(helpTimer); help.hidden=!on; helpBtn.setAttribute('aria-pressed',on);
+  const secs=helpSecs();
+  localStorage.helpOn=on&&!secs?'1':'';
+  if(on){drawHelp(); if(secs) helpTimer=setTimeout(()=>setHelp(false),secs*1000)} };
+(times.find(t=>t.value===localStorage.helpTime)||times[1]).checked=true;
+times.forEach(t=>t.onchange=()=>{localStorage.helpTime=t.value; if(!help.hidden) setHelp(true)});
+helpBtn.onclick=()=>{dlg.close(); setHelp(help.hidden)};
+addEventListener('resize',()=>{if(!help.hidden) drawHelp()});
+$('#size').addEventListener('input',()=>{if(!help.hidden) setTimeout(drawHelp,300)});
+if(localStorage.helpOn&&localStorage.toured) setTimeout(()=>setHelp(true),300);
+document.querySelectorAll('dialog').forEach(d=>d.addEventListener('click',e=>{
+  if(e.target!==d) return;
+  const r=d.getBoundingClientRect();
+  if(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom) d.close()}));
+// Settings survive a restart.
+['vib','size','op','lab','float'].forEach(i=>{const el=$('#'+i), box=el.type==='checkbox', ev=box?'change':'input', saved=localStorage['set-'+i];
+  el.addEventListener(ev,()=>localStorage['set-'+i]=box?+el.checked:el.value);
+  if(saved!==undefined){ if(box) el.checked=saved==='1'; else el.value=saved; el.dispatchEvent(new Event(ev)) }});
+
+// Layout editor: drag controls, resize the selected one. Positions are kept as % of the screen.
+const movable=[...document.querySelectorAll('#pad>.k,.stick,.dpad')], key=el=>el.id||el.dataset.b||'dpad';
+const original=movable.map(el=>[el.style.left,el.style.top]);
+let layout={}; try{layout=JSON.parse(localStorage.layout||'{}')}catch{}
+let editing=false, picked=null, drag=null;
+const applyLayout=()=>{ movable.forEach((el,i)=>{ const v=layout[key(el)];
+    el.style.left=v?v.x+'%':original[i][0]; el.style.top=v?v.y+'%':original[i][1]; el.style.scale=v?v.s:'';
+    if(el.classList.contains('stick')){ const z=$(`.zone[data-s=${el.id[1]}]`); // the touch area follows its stick
+      Object.assign(z.style,v?{left:v.x-15+'%',top:v.y-34+'%',bottom:'auto'}:{left:el.id==='sL'?'0':'46%',top:'',bottom:''}) } });
+  if(!help.hidden) drawHelp() };
+const entry=el=>layout[key(el)]||(layout[key(el)]={x:parseFloat(el.style.left),y:parseFloat(el.style.top),s:1});
+const select=el=>{picked&&picked.classList.remove('sel'); picked=el; el&&el.classList.add('sel')};
+const setEditing=on=>{editing=on; document.body.classList.toggle('editing',on); $('#editBar').hidden=!on; if(on) setHelp(false); else {select(null); localStorage.layout=JSON.stringify(layout)}};
+['pointerdown','pointermove','pointerup','pointercancel'].forEach(t=>pad.addEventListener(t,e=>{
+  if(!editing) return; e.stopPropagation(); e.preventDefault();
+  if(t==='pointerdown'){ const el=movable.find(m=>m===e.target||m.contains(e.target)); if(!el) return; select(el);
+    const v=entry(el); drag={id:e.pointerId,v,x:e.clientX,y:e.clientY,vx:v.x,vy:v.y} }
+  else if(drag&&e.pointerId===drag.id){ if(t!=='pointermove'){drag=null;return}
+    const p=pad.getBoundingClientRect(), clamp=n=>Math.max(3,Math.min(97,n));
+    drag.v.x=clamp(drag.vx+(e.clientX-drag.x)/p.width*100); drag.v.y=clamp(drag.vy+(e.clientY-drag.y)/p.height*100); applyLayout() }
+},true));
+const resize=d=>{ if(!picked) return; const v=entry(picked); v.s=Math.round(Math.max(.6,Math.min(1.6,v.s+d))*100)/100; applyLayout() };
+$('#editBtn').onclick=()=>{dlg.close();setEditing(true)};
+$('#smaller').onclick=()=>resize(-.08); $('#bigger').onclick=()=>resize(.08);
+$('#resetLayout').onclick=()=>{layout={};select(null);applyLayout()};
+$('#saveLayout').onclick=()=>setEditing(false);
+applyLayout();
+addEventListener('contextmenu',e=>e.preventDefault());
+</script>
+</body>
+</html>
