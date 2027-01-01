@@ -31,6 +31,31 @@ const leave=()=>{ if(left) return; left=true; splash.classList.add('out');
 splash.addEventListener('pointerdown',leave);
 setTimeout(leave,2300);
 
+// Export and import: the three layouts, button size and D-pad style, as a file the person picks.
+const SLOTS=['layout','layout2','layout3'];
+window.layoutBackup=()=>JSON.stringify({app:'skypad',version:1,slot:localStorage.slot||'1',size:+$('#size').value,
+  dpad:localStorage.dpadStyle||'round',layouts:SLOTS.map(k=>{try{return JSON.parse(localStorage[k]||'{}')}catch{return {}}})},null,2);
+window.restoreLayout=text=>{
+  let data; try{data=JSON.parse(text)}catch{}
+  if(!data||data.app!=='skypad'||!Array.isArray(data.layouts)) return false;
+  // only known controls and sane numbers, so a damaged file cannot push a button off the screen
+  const names=movable.map(key), within=(n,lo,hi)=>Math.max(lo,Math.min(hi,n));
+  SLOTS.forEach((slot,i)=>{ const clean={};
+    for(const [name,v] of Object.entries(data.layouts[i]||{}))
+      if(names.includes(name)&&v&&[v.x,v.y,v.s].every(Number.isFinite)) clean[name]={x:within(v.x,3,97),y:within(v.y,3,97),s:within(v.s,.6,1.6)};
+    localStorage[slot]=JSON.stringify(clean) });
+  const pick=(list,value)=>(list.find(t=>t.value===value)||list[0]);
+  const slot=pick(slots,data.slot), style=pick(styles,data.dpad);
+  slot.checked=true; slot.dispatchEvent(new Event('change'));
+  style.checked=true; style.dispatchEvent(new Event('change'));
+  if(Number.isFinite(data.size)){ $('#size').value=data.size; $('#size').dispatchEvent(new Event('input')) }
+  return true };
+if(window.Pad&&Pad.exportFile){
+  $('#exportBtn').hidden=$('#importBtn').hidden=false;
+  $('#exportBtn').onclick=()=>Pad.exportFile(layoutBackup());
+  $('#importBtn').onclick=()=>Pad.importFile();
+}
+
 // Chat opens the phone keyboard; what is sent is typed on the computer.
 if(window.Pad&&Pad.type){
   const box=$('#type'), msg=$('#msg'), toggle=$('#kbd');
