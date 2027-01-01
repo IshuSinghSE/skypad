@@ -3,3 +3,6 @@ build/
 *.apk
 *.idsig
 mac/backup/
+mac/build/
+signing/
+.DS_Store
