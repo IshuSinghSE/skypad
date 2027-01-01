@@ -24,7 +24,7 @@ A macOS update may replace the list; repeat the steps if the controller disappea
 
 macOS gives the phone to the game controller driver only, so Chat needs a small menu bar helper.
 
-1. Download **Skypad-Typing-1.0.0-mac.zip** from the [latest release](../../../releases/latest), unzip it and move **Skypad Typing** to Applications.
+1. Download **Skypad-Typing-1.0.0-mac.dmg** from the [latest release](../../../releases/latest), open it and drag **Skypad Typing** onto Applications.
 2. Open it. The app is not notarized by Apple, so macOS blocks it the first time: go to System Settings > Privacy & Security and choose **Open Anyway**.
 3. In System Settings > Privacy & Security, allow **Skypad Typing** under Input Monitoring and Accessibility. On macOS 27.3, add it under **System & App Protection Override** instead of Accessibility.
 4. Quit it from the ⌨︎ menu and open it again.
