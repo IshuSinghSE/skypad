@@ -3,22 +3,52 @@
 Worked on macOS 27.3.1, and still worked after turning SIP back on. While SIP is off, admin software can change protected parts of macOS,
 so turn it back on as soon as you are done.
 
-Before you start, install the command line tools (`xcode-select --install`), download this repository, and in Terminal go to its folder:
+## Recommended: one command
+
+Nothing to install first. The script uses only tools that come with macOS.
+
+1. Shut down. Hold the power button until "Loading startup options". Options > Continue.
+2. Menu Utilities > Terminal: `csrutil disable`, then `reboot`.
+3. Open Terminal, paste this and enter your password:
+
+```sh
+curl -fsSL https://raw.githubusercontent.com/IshuSinghSE/skypad/main/mac/install.sh | sudo bash
+```
+
+4. Open Skypad on the phone, connect it, and check the buttons and both sticks in your game.
+5. Shut down, return to Recovery, `csrutil enable`, restart. Check with `csrutil status`.
+
+To remove Skypad again, with SIP off:
+
+```sh
+curl -fsSL https://raw.githubusercontent.com/IshuSinghSE/skypad/main/mac/install.sh | sudo bash -s -- --undo
+```
+
+This runs a script from the internet with administrator rights. To read it first, download it, look through it, then run it:
+
+```sh
+curl -fsSLO https://raw.githubusercontent.com/IshuSinghSE/skypad/main/mac/install.sh
+less install.sh
+sudo bash install.sh
+```
+
+A macOS update may replace the list; repeat the steps if the controller disappears.
+
+## Manual: from the repository
+
+This needs Apple's command line tools (`xcode-select --install`), which include Git, Python and Swift.
 
 ```sh
 git clone https://github.com/IshuSinghSE/skypad.git
 cd skypad
 ```
 
-1. Shut down. Hold the power button until "Loading startup options". Options > Continue.
-2. Menu Utilities > Terminal: `csrutil disable`, confirm, then `reboot`.
-3. `sudo /usr/bin/python3 mac/install.py`
-4. Open Skypad on the phone, connect it, then `swift mac/check.swift`
-   Press every button and move both sticks.
-5. Not working and not worth fixing: `sudo /usr/bin/python3 mac/install.py --undo`
-6. Shut down, return to Recovery, `csrutil enable`, restart. Check with `csrutil status`.
+With SIP off (steps 1 and 2 above):
 
-A macOS update may replace the list; repeat the steps if the controller disappears.
+1. `sudo /usr/bin/python3 mac/install.py`
+2. Open Skypad on the phone, connect it, then `swift mac/check.swift` and press every button and move both sticks.
+3. Not working and not worth fixing: `sudo /usr/bin/python3 mac/install.py --undo`
+4. Turn SIP back on (step 5 above).
 
 ## Chat typing
 
