@@ -61,7 +61,12 @@ final class Helper: NSObject, NSApplicationDelegate {
 
     func applicationDidFinishLaunching(_ note: Notification) {
         item = NSStatusBar.system.statusItem(withLength: NSStatusItem.variableLength)
-        item.button?.title = "⌨︎"
+        // The app's own icon, in colour; the symbol is only for a build that has no icon.
+        if let icon = Bundle.main.image(forResource: "AppIcon") {
+            icon.size = NSSize(width: 20, height: 20)
+            item.button?.image = icon
+            item.button?.setAccessibilityLabel("Skypad Typing")
+        } else { item.button?.title = "⌨︎" }
         let menu = NSMenu()
         menu.addItem(state)
         menu.addItem(NSMenuItem(title: "Quit Skypad Typing", action: #selector(NSApplication.terminate(_:)), keyEquivalent: "q"))
