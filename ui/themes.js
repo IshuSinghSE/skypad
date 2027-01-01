@@ -139,7 +139,8 @@ ${PILLS}{background:var(--ub-bg,var(--surface));box-shadow:var(--ub-edge,var(--e
 #pad .stick,.mc .t-stick{background:var(--s-bg,var(--stick-bg));box-shadow:var(--s-edge,var(--stick-edge))}
 #pad #sR,.mc .t-stick.r{box-shadow:var(--s-edge,var(--stick-r-edge))}
 #pad .nub,.mc .t-stick i{background:var(--knob,var(--knob-scene));box-shadow:var(--knob-edge,var(--knob-scene-edge))}
-#pad{--ku:var(--u)}
+/* on body, where a button theme declares its stick ring: var() inside it resolves there, not on #pad */
+body{--ku:var(--u)}
 #pad .dpad:not(.split),.mc .t-dpad{background:var(--dp-bg,var(--dp-scene-bg));box-shadow:var(--dp-edge,var(--dp-scene-edge))}
 #pad .dpad.split .k{background:var(--dp-bg,var(--dp-scene-bg));box-shadow:var(--dp-edge,var(--dp-scene-edge))}
 #pad .dpad .k{color:var(--dp-ink,var(--ink));--c:var(--dp-ink,var(--ink))}

@@ -8,16 +8,26 @@
 #tip div{display:flex;justify-content:space-between;align-items:center;font-size:12px;color:#8e8e93}
 #tip button,#type button{color:#fff;padding:7px 16px;border-radius:99px;background:#48484a;font-weight:600;font-size:13px}
 #tip button.go,#type button.go{background:#0a84ff}
-#info{width:min(620px,92vw);padding:16px}
-#info .bar{align-items:center;margin-bottom:12px}
-#info .bar p{margin:2px 0 0;font-size:12px;color:#8e8e93}
-#info .tiles{display:grid;grid-template-columns:1fr 1fr;gap:8px}
-#info .tiles div{padding:11px 14px;border-radius:16px;background:#2c2c2e}
-#info h3{margin:0 0 3px;font-size:14px;font-weight:600}
-#info .tiles p{margin:0;font-size:12px;line-height:1.4;color:#aeaeb2}
-#info .acts{display:flex;gap:8px;margin:12px 0 10px}
-#info .acts button{flex:1;height:40px;border-radius:99px;background:#3a3a3c;font-weight:600;font-size:14px}
-#info footer{text-align:center;font-size:10px;color:#636366}
+/* About: the same size as Settings */
+#info{width:min(700px,94vw);height:min(380px,92vh);padding:0;overflow:hidden}
+#info[open]{display:flex}
+#info aside{width:34%;flex:none;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:12px;text-align:center;background:radial-gradient(circle at 50% 30%,#2a1a6e,#0b0724 55%,#05030f)}
+#info aside img{width:96px;height:96px;border-radius:24px;box-shadow:0 16px 40px #3a2bd066}
+#info aside h2{margin:14px 0 4px;font-size:28px;font-weight:700;letter-spacing:-.02em}
+#info aside p{margin:0;font-size:12.5px;color:#c7c7e0}
+#info aside span{margin-top:10px;padding:4px 12px;border-radius:99px;background:#ffffff17;font-size:11px}
+#info section{flex:1;min-width:0;display:flex;flex-direction:column;justify-content:space-between;gap:10px;padding:12px 16px;overflow:auto}
+#info .bar{margin:0;align-items:center}
+#info .bar h2{font-size:20px;font-weight:700}
+#info .tips{list-style:none;margin:0;padding:4px 0;border-radius:16px;background:#2c2c2e}
+#info .tips li{display:flex;align-items:center;gap:10px;padding:7px 12px}
+#info .tips li[hidden]{display:none}
+#info .tips i{display:flex;align-items:center;justify-content:center;width:32px;height:32px;flex:none;border-radius:10px;color:var(--c);background:color-mix(in srgb,var(--c) 16%,transparent)}
+#info .tips svg{width:17px;height:17px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+#info h3{margin:0;font-size:13px;font-weight:600}
+#info li p{margin:0;font-size:11.5px;line-height:1.35;color:#aeaeb2}
+#info footer{display:flex;align-items:center;justify-content:space-between;gap:8px;font-size:10px;line-height:1.45;color:#8e8e93}
+#tourBtn{flex:none;height:34px;padding:0 14px;border-radius:99px;background:#0a84ff;color:#fff;font-weight:600;font-size:12.5px}
 #quick{display:flex;flex-wrap:wrap;justify-content:center;gap:6px;width:100%}
 #type #quick button{background:#3a3a3c;padding:6px 13px}
 #type{flex-wrap:wrap;border-radius:26px!important;position:fixed;left:50%;top:4%;translate:-50%;z-index:6;display:flex;gap:8px;width:min(620px,86vw);padding:8px;border-radius:99px;background:#2c2c2e;box-shadow:0 12px 40px #000a}
@@ -27,16 +37,18 @@
 
 <div id="tour" hidden><div id="spot"></div><div id="tip" role="dialog" aria-live="polite"><h3></h3><p></p><div><button id="skip">Skip</button><span></span><button id="next" class="go">Next</button></div></div></div>
 
-<dialog id="info">
-  <header class="bar"><div><h2>Skypad</h2><p>Your phone. Your controller.</p></div><button id="infoDone">Done</button></header>
-  <div class="tiles">
-    <div><h3>Connect</h3><p>Tap the status line and pick your computer. It reconnects next time.</p></div>
-    <div><h3>Stick Click</h3><p>Tap a stick, then touch it again quickly.</p></div>
-    <div><h3>Your Layout</h3><p>Settings, then Edit Layout, to move and resize.</p></div>
-    <div id="infoChat" hidden><h3>Chat</h3><p>Tap Chat to type. Send presses Return. US English only.</p></div>
-  </div>
-  <div class="acts"><button id="tourBtn">Take the Tour</button></div>
-  <footer>Version 0.1 · MacGamepad report layout (MIT) · Inter (OFL)</footer>
+<dialog id="info" aria-label="About Skypad">
+  <aside><img src="icon.png" alt=""><h2>Skypad</h2><p>Your phone. Your controller.</p><span>Version 1.0.0</span></aside>
+  <section>
+    <header class="bar"><h2>About</h2><button id="infoDone">Done</button></header>
+    <ul class="tips">
+      <li style="--c:#409cff"><i aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M7 7l10 10-5 4V3l5 4L7 17"/></svg></i><div><h3>Connect</h3><p>Tap the status pill and pick your computer.</p></div></li>
+      <li style="--c:#30d158"><i aria-hidden="true"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="3"/></svg></i><div><h3>Stick click</h3><p>Tap a stick, then touch it again quickly.</p></div></li>
+      <li style="--c:#bf8bff"><i aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M4 20h4L19 9l-4-4L4 16z"/><path d="M13 7l4 4"/></svg></i><div><h3>Your layout</h3><p>Move and resize in Settings, Controls.</p></div></li>
+      <li id="infoChat" hidden style="--c:#ffd60a"><i aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M4 5h16v11H9l-5 4z"/></svg></i><div><h3>Chat</h3><p>Type on the phone. US English only.</p></div></li>
+    </ul>
+    <footer><span>Xbox, PlayStation, Nintendo and other names and marks belong to their respective owners. Skypad is not affiliated with or endorsed by them.</span><button id="tourBtn">Take the tour</button></footer>
+  </section>
 </dialog>
 
 <div id="type" hidden><div id="quick"><button>Hi!</button><button>Thanks!</button><button>Follow me</button><button>Wait a moment</button><button>Good game</button></div><input id="msg" placeholder="Message" autocomplete="off" enterkeyhint="send" aria-label="Message"><button id="sendMsg" class="go">Send</button><button id="closeType">Close</button></div>
