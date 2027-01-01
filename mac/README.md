@@ -12,7 +12,7 @@ Nothing to install first. The script uses only tools that come with macOS.
 3. Open Terminal, paste this and enter your password:
 
 ```sh
-curl -fsSL https://raw.githubusercontent.com/IshuSinghSE/skypad/main/mac/install.sh | sudo bash
+curl -fsSL https://raw.githubusercontent.com/IshuSinghSE/skypad/12537529034471121faa45955c90cc98e0a635a5/mac/install.sh | sudo bash
 ```
 
 4. Open Skypad on the phone, connect it, and check the buttons and both sticks in your game.
@@ -21,18 +21,20 @@ curl -fsSL https://raw.githubusercontent.com/IshuSinghSE/skypad/main/mac/install
 To remove Skypad again, with SIP off:
 
 ```sh
-curl -fsSL https://raw.githubusercontent.com/IshuSinghSE/skypad/main/mac/install.sh | sudo bash -s -- --undo
+curl -fsSL https://raw.githubusercontent.com/IshuSinghSE/skypad/12537529034471121faa45955c90cc98e0a635a5/mac/install.sh | sudo bash -s -- --undo
 ```
 
 This runs a script from the internet with administrator rights. To read it first, download it, look through it, then run it:
 
 ```sh
-curl -fsSLO https://raw.githubusercontent.com/IshuSinghSE/skypad/main/mac/install.sh
+curl -fsSLO https://raw.githubusercontent.com/IshuSinghSE/skypad/12537529034471121faa45955c90cc98e0a635a5/mac/install.sh
 less install.sh
 sudo bash install.sh
 ```
 
 A macOS update may replace the list; repeat the steps if the controller disappears.
+
+<!-- The commands above are pinned to one commit. After changing install.sh, put the new commit hash in all three. -->
 
 ## Manual: from the repository
 
