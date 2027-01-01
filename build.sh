@@ -10,7 +10,7 @@ BT="$SDK/build-tools/36.0.0"
 JAR="$SDK/platforms/android-35/android.jar"
 rm -rf build && mkdir -p build/classes build/dex build/assets
 awk '/<\/body>/{while((getline l < "ui/extras.html")>0) print l; print "<script>"; while((getline l < "ui/bridge.js")>0) print l; print "</script>"; print "<script>"; while((getline l < "ui/extras.js")>0) print l; print "</script>"; print "<script>"; while((getline l < "ui/themes.js")>0) print l; print "</script>"} {print}' ui/index.html > build/assets/index.html
-cp assets/fonts/*.ttf assets/splash.jpg build/assets/
+cp assets/fonts/*.ttf assets/splash.jpg assets/icon.png build/assets/
 "$BT/aapt2" compile --dir res -o build/res.zip
 "$BT/aapt2" link build/res.zip -o build/base.apk -I "$JAR" --manifest AndroidManifest.xml -A build/assets
 javac -nowarn --release 11 -classpath "$JAR" -d build/classes src/com/skypad/app/*.java

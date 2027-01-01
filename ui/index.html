@@ -63,16 +63,20 @@ dialog::backdrop{background:#0006;-webkit-backdrop-filter:blur(12px);backdrop-fi
 #set nav [role=radiogroup]{display:flex;flex-direction:column;gap:2px}
 #set nav label{display:block;position:relative}
 #set nav input{position:absolute;opacity:0;pointer-events:none}
-#set nav span,#infoBtn{display:block;width:100%;padding:10px 12px;border-radius:12px;font-size:14px;text-align:left;cursor:pointer}
+#set nav span{display:block;width:100%;padding:10px 12px;border-radius:12px;font-size:14px;text-align:left;cursor:pointer}
 #set nav input:checked+span{background:var(--blue);font-weight:600}
 #set nav input:focus-visible+span{outline:2px solid var(--blue)}
 /* the guide switch stays in reach from every section */
-#helpBtn{display:flex;justify-content:space-between;align-items:center;margin-top:auto;padding:8px 8px 8px 12px;border-radius:12px;font-size:14px;text-align:left;white-space:nowrap}
-#helpBtn i{position:relative;width:42px;height:26px;border-radius:99px;background:#48484a;transition:background .2s}
-#helpBtn i::after{content:"";position:absolute;top:2px;left:2px;width:22px;height:22px;border-radius:50%;background:#fff;box-shadow:0 2px 6px #0005;transition:translate .2s}
-#helpBtn[aria-pressed=true] i{background:var(--blue)}
-#helpBtn[aria-pressed=true] i::after{translate:16px}
-#infoBtn{margin-top:-6px;color:var(--blue)}
+#helpBtn{display:flex;align-items:center;gap:10px;flex:none;width:100%;height:44px;margin-top:auto;padding:0 10px 0 8px;border-radius:12px;background:#2c2c2e;font-size:14px;font-weight:600;text-align:left;white-space:nowrap;transition:background .2s}
+#helpBtn i{display:flex;align-items:center;justify-content:center;width:28px;height:28px;flex:none;border-radius:8px;background:#0a84ff26;color:var(--blue)}
+#helpBtn svg{width:17px;height:17px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+#helpBtn em{display:none;margin-left:auto;font-style:normal;font-size:12px}
+#helpBtn[aria-pressed=true]{background:var(--blue)}
+#helpBtn[aria-pressed=true] i{background:#ffffff2e;color:#fff}
+#helpBtn[aria-pressed=true] em{display:block}
+#infoBtn{display:flex;align-items:center;gap:10px;flex:none;width:100%;height:44px;margin-top:-6px;padding:0 10px 0 8px;border-radius:12px;background:#2c2c2e;font-size:14px;font-weight:600;text-align:left}
+#infoBtn img{width:28px;height:28px;border-radius:8px}
+#set #infoBtn span{width:auto;margin-left:auto;padding:0;color:var(--dim)}
 #set section{flex:1;min-width:0;display:flex;flex-direction:column}
 #set section>.bar{margin:0;padding:12px 16px 8px}
 .pane{flex:1;overflow-y:auto;overscroll-behavior:contain;padding:0 16px 16px}
@@ -240,8 +244,8 @@ body.dim #shade{opacity:.8}
   <nav>
     <h2>Settings</h2>
     <div role="radiogroup" aria-label="Settings section"><label><input type="radio" name="tab" value="more" checked><span>General</span></label><label><input type="radio" name="tab" value="controls"><span>Controls</span></label><label><input type="radio" name="tab" value="camera"><span>Camera</span></label><label><input type="radio" name="tab" value="themes"><span>Themes</span></label></div>
-    <button id="helpBtn" aria-pressed="false">Show Guide<i></i></button>
-    <button id="infoBtn">Info</button>
+    <button id="helpBtn" aria-pressed="false"><i aria-hidden="true"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M9.5 9.5a2.5 2.5 0 1 1 3.5 2.3c-.7.3-1 .9-1 1.7M12 17h.01"/></svg></i>Show Guide<em aria-hidden="true">On</em></button>
+    <button id="infoBtn"><img src="icon.png" alt="">About<span aria-hidden="true">›</span></button>
   </nav>
   <section>
     <header class="bar"><h2 id="tabTitle">General</h2><button id="done">Done</button></header>

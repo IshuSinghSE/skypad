@@ -1,7 +1,7 @@
 {
 const info=$('#info'), tour=$('#tour'), spot=$('#spot'), tip=$('#tip');
 $('#infoBtn').onclick=()=>{$('#set').close();info.showModal()};
-$('#infoDone').onclick=()=>info.close();
+$('#infoDone').onclick=()=>{info.close();$('#set').showModal()};
 info.addEventListener('click',e=>{const r=info.getBoundingClientRect();
   if(e.target===info&&(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom)) info.close()});
 
@@ -10,7 +10,7 @@ const STEPS=[
   ['#sL','Move and click','Drag a stick to move. Tap it, then touch again quickly, to click it.'],
   ['[data-b=A]','Action buttons','A jumps and B attacks in Genshin. The Button Guide names them all.'],
   ['[data-b=View]','Chat and menus','Chat, Settings and the game menu live here.'],
-  ['#gear','Make it yours','Haptics, layout, Auto-Dim and more. Info is in here too.']];
+  ['#gear','Make it yours','Haptics, layout, Auto-Dim and more. About is in here too.']];
 let step=0;
 const draw=()=>{ const [sel,title,text]=STEPS[step], r=$(sel).getBoundingClientRect(), m=8;
   Object.assign(spot.style,{left:r.left-m+'px',top:r.top-m+'px',width:r.width+2*m+'px',height:r.height+2*m+'px'});
