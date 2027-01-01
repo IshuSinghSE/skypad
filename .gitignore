@@ -1,8 +1,29 @@
+# build output
 build/
-*.keystore
-*.apk
-*.idsig
-mac/backup/
 mac/build/
+*.apk
+*.aab
+*.idsig
+*.class
+
+# signing keys and secrets: never commit these
 signing/
+*.keystore
+*.jks
+key.properties
+*.pem
+*.p12
+.env
+.env.*
+
+# copies made by mac/install.py
+mac/backup/
+
+# editor and system files
 .DS_Store
+.idea/
+.vscode/
+*.iml
+local.properties
+__pycache__/
+*.log

@@ -1,55 +1,100 @@
 <div align="center">
 
-<img src="assets/logo.png" alt="Skypad logo" width="120">
+<img src="docs/images/logo-rounded.png" alt="Skypad logo" width="128">
 
 # Skypad
 
-**Turn your Android phone into a Bluetooth game controller for your computer.**
+### Your phone. Your controller.
 
-No dongle, no Wi-Fi. The phone appears to the computer as a Bluetooth gamepad.
+Turn an Android phone into a Bluetooth game controller for your computer.<br>
+No dongle, no cable, no Wi-Fi.
 
-<img src="docs/images/controller.png" alt="The Skypad controller screen" width="800">
+[![Download](https://img.shields.io/badge/Download-APK-0a84ff?style=for-the-badge&logo=android&logoColor=white)](../../releases/latest)
+&nbsp;
+[![License](https://img.shields.io/badge/License-GPL--3.0-5a3fd6?style=for-the-badge)](LICENSE)
+
+<img src="docs/images/controller.png" alt="The Skypad controller screen" width="820">
 
 </div>
 
+## What is Skypad?
+
+Skypad makes your phone show up on your computer as a Bluetooth gamepad. Open the app, pick your computer and play with on-screen thumbsticks, buttons and triggers.
+
+## Make it look the way you like
+
+| | |
+|:---:|:---:|
+| <img src="docs/images/theme-neon.png" alt="Neon Grid theme with neon buttons" width="400"> | <img src="docs/images/theme-playstation.png" alt="Nebula theme with PlayStation style buttons" width="400"> |
+| Neon Grid with Neon buttons | Nebula with PlayStation buttons |
+| <img src="docs/images/themes.png" alt="Theme picker in Settings" width="400"> | <img src="docs/images/about.png" alt="About page" width="400"> |
+| Pick a gamepad and button style | Quick tips and a guided tour |
+
 ## Features
 
-- **Full gamepad:** two thumbsticks with click, D-pad, A B X Y, both bumpers and triggers, View and Menu.
-- **Pair from the app:** turn Bluetooth on, find nearby computers and connect. Skypad reconnects to the last one.
-- **Gyro aim:** turn the phone to move the camera.
-- **Themes:** gamepad and button styles, including one you design yourself.
-- **Your layout:** move and resize buttons, save layouts, and export or import them as a file.
+- **A full gamepad:** two thumbsticks with click, D-pad, A B X Y, bumpers, triggers, View and Menu.
+- **Easy connecting:** turn Bluetooth on, pair and connect from inside the app.
+- **Gyro aim:** tilt the phone to move the camera, while holding LT or all the time.
+- **Themes:** many gamepad and button styles, or design your own.
+- **Your layout:** move and resize buttons, keep three layouts, and back them up to a file.
 - **Camera control:** separate left/right and up/down speed, and inverted up/down.
-- **Comfort:** haptics, Auto-Dim, screen lock and an on-screen button guide.
-- **Chat typing:** type on the phone and it appears on the Mac.
+- **Comfort:** haptics, floating thumbsticks, Auto-Dim, screen lock and a button guide.
+- **Chat typing:** type on your phone and the text appears on your Mac.
 
-## Requirements
+## What you need
 
 | | |
 |---|---|
-| Phone | Android 9 or later, with Bluetooth HID Device support. Finding nearby computers in the app needs Android 12. |
-| Mac | Tested on macOS 27.3.1. Needs a one-time setup. |
-| Windows | Not tested. |
+| **Phone** | Android 9 or later that supports the Bluetooth HID Device profile. Finding new computers from inside the app needs Android 12 or later. |
+| **Mac** | Tested on macOS 27.3.1. Needs a [one-time setup](mac/README.md). |
+| **Windows** | Not tested yet. Reports are welcome. |
 
-## Get started
+## Install
 
-1. Download the APK from the [latest release](../../releases/latest) and install it on your phone.
-2. On a Mac, do the [one-time setup](mac/README.md). It asks you to turn System Integrity Protection off for a short time, so read the steps first.
-3. Open Skypad, tap the status pill at the top and choose your computer.
+1. On your phone, open the [latest release](../../releases/latest) and download the APK.
+2. Open the file. If Android asks, allow your browser to install apps.
+3. Open Skypad and allow the Bluetooth permissions it asks for.
 
-## Build
+### On a Mac, set it up once
 
-You need a JDK and the Android SDK with build-tools `36.0.0` and platform `android-35`. There is no Gradle and nothing is downloaded during the build.
+macOS does not list the phone as a game controller by itself. The [Mac setup guide](mac/README.md) adds it.
+
+> [!WARNING]
+> The setup needs System Integrity Protection (a macOS security feature) turned off for a short time. Read the whole guide first, and turn it back on when you finish.
+
+## How to use
+
+1. **Connect.** Tap the status pill at the top and choose your computer. If it is not listed, wait for it under **Nearby**, or pair from the computer's Bluetooth settings.
+2. **Play.** Drag a thumbstick to move. Skypad reconnects to your last computer when it can.
+
+| To do this | Do this |
+|---|---|
+| Click a thumbstick (L3 / R3) | Tap the stick, then touch it again quickly |
+| Move or resize buttons | Settings → Controls → Edit Layout |
+| Put LT and RT above LB and RB | Settings → Controls → Triggers Above Bumpers |
+| Aim by tilting | Settings → Camera → Gyro Aim |
+| Change the look | Settings → Themes |
+| See what each button does | Settings → Show Guide |
+| Replay the tour | Settings → About → Take the tour |
+
+## If something goes wrong
+
+- **Your computer does not show up:** make sure its Bluetooth is on and its Bluetooth settings are open, then tap **Refresh**.
+- **Connected, but the game ignores it (Mac):** finish the [Mac setup](mac/README.md). A macOS update can undo it, so run it again.
+- **B and X are swapped:** turn on Settings → Controls → Swap B and X.
+- **Chat does not type:** start the [typing helper](mac/README.md#chat-typing) on the Mac. It supports US English only.
+
+## Build it yourself
+
+You need a JDK and the Android SDK (build-tools `36.0.0`, platform `android-35`). There is no Gradle, and nothing is downloaded during the build.
 
 ```sh
 ./build.sh          # build/Skypad.apk, signed with a local debug key
-sh test/run.sh      # gyro aim tests
+sh android/test/run.sh   # tests
 adb install -r build/Skypad.apk
 ```
 
-### Release builds
-
-Put the keystore and a `key.properties` file in `signing/` (ignored by Git):
+For a release build, put your keystore and a `key.properties` file in `signing/`, which Git ignores, then run `./build.sh release`.
 
 ```properties
 storeFile=your-release.keystore
@@ -58,25 +103,24 @@ keyAlias=...
 keyPassword=...
 ```
 
-Then run `./build.sh release`.
-
-A phone that has a debug build installed must uninstall it before installing a release build, which clears its settings. Export your layouts first.
-
-## Project layout
+<details>
+<summary>Project layout</summary>
 
 ```
-assets/    fonts, logo and splash image
-docs/      notes and screenshots
-mac/       macOS setup and the chat typing helper
-res/       Android icons and styles
-src/       Android code: Bluetooth HID, pairing, gyro
-test/      tests
-ui/        the controller screen (HTML, CSS and JavaScript)
-build.sh   builds and signs the APK
+android/    the Android app: manifest, resources, Java code and tests
+ui/         the controller screen: HTML, CSS, JavaScript, fonts and images
+mac/        Mac setup and the chat typing helper
+docs/       notes and README images
+signing/    your signing keys (ignored by Git)
+build.sh    builds and signs the APK
 ```
 
-The screen is a WebView. `build.sh` combines the files in `ui/` into one page, and `ui/bridge.js` connects it to the Android code.
+The screen is a WebView. `build.sh` joins the files in `ui/` into one page, and `ui/bridge.js` connects it to the Android code.
 
-## Licenses
+</details>
 
-Third-party notices are in [THIRD_PARTY_LICENSE.txt](THIRD_PARTY_LICENSE.txt).
+## License
+
+Skypad is licensed under the [GNU General Public License v3.0](LICENSE). Third-party parts keep their own licenses, listed in [THIRD_PARTY_LICENSE.txt](THIRD_PARTY_LICENSE.txt).
+
+Xbox, PlayStation, Nintendo and other names and marks belong to their respective owners. Skypad is not affiliated with or endorsed by them.
