@@ -63,6 +63,18 @@ public class MainActivity extends Activity implements SensorEventListener {
     private final List<BluetoothDevice> nearby = new ArrayList<>();
     private final List<String> nearbyNames = new ArrayList<>();
     private String pairing; // address of the device we asked to pair with
+    private boolean searching;
+    private BluetoothDevice switching; // to connect once the current computer has let go
+    // While Skypad is on screen and not connected, keep trying the last computer: it may have been asleep.
+    private final Handler main = new Handler(Looper.getMainLooper());
+    private final Runnable retry = new Runnable() {
+        @Override public void run() {
+            if (hid != null && registered && pairing == null && switching == null && !searching
+                && hid.getDevicesMatchingConnectionStates(new int[]{BluetoothProfile.STATE_CONNECTING,
+                    BluetoothProfile.STATE_CONNECTED, BluetoothProfile.STATE_DISCONNECTING}).isEmpty()) reconnect(false);
+            main.postDelayed(this, 10000);
+        }
+    };
 
     private WebView web;
     private BluetoothAdapter adapter;
@@ -97,7 +109,7 @@ public class MainActivity extends Activity implements SensorEventListener {
             if (state == BluetoothAdapter.STATE_ON && hid == null) start();
             else if (state == BluetoothAdapter.STATE_TURNING_OFF) {
                 if (hid != null) adapter.closeProfileProxy(BluetoothProfile.HID_DEVICE, hid);
-                hid = null; host = null; registered = false;
+                hid = null; host = null; registered = false; switching = null;
                 show("Turn On Bluetooth, Then Tap", false);
             }
         }
@@ -118,7 +130,7 @@ public class MainActivity extends Activity implements SensorEventListener {
                 pairing = null;
                 if (state != BluetoothDevice.BOND_BONDED) { toast("Pairing Failed"); return; }
                 // The computer needs a moment to read the controller's description before it will connect.
-                web.postDelayed(() -> { if (hid != null) hid.connect(d); }, 1500);
+                web.postDelayed(() -> connectTo(d), 1500);
             }
         }
     };
@@ -149,9 +161,11 @@ public class MainActivity extends Activity implements SensorEventListener {
     private void stopScan() {
         if (Build.VERSION.SDK_INT >= 31 && adapter != null
             && checkSelfPermission(Manifest.permission.BLUETOOTH_SCAN) == PackageManager.PERMISSION_GRANTED) adapter.cancelDiscovery();
+        searching = false;
     }
 
     private void showNearby(boolean searching) {
+        this.searching = searching;
         web.evaluateJavascript("window.showNearby&&showNearby(" + new org.json.JSONArray(nearbyNames) + "," + searching + ")", null);
     }
 
@@ -240,11 +254,17 @@ public class MainActivity extends Activity implements SensorEventListener {
                 registered = ok;
                 if (!ok) host = null;
                 show(ok ? "Ready to Connect" : "Paused · Tap to Resume", false);
-                if (ok) reconnect();
+                if (ok) reconnect(true);
             }
             @Override public void onConnectionStateChanged(BluetoothDevice device, int state) {
                 if (state == BluetoothProfile.STATE_CONNECTED) { host = device; getPreferences(MODE_PRIVATE).edit().putString("host", device.getAddress()).apply(); show("Connected to " + device.getName(), true); }
-                else if (state == BluetoothProfile.STATE_DISCONNECTED) { host = null; show("Not Connected", false); }
+                else if (state == BluetoothProfile.STATE_DISCONNECTED) {
+                    if (host != null && !device.equals(host)) return; // another computer's attempt ending
+                    host = null; show("Not Connected", false);
+                    if (switching == null) return;
+                    BluetoothDevice next = switching; switching = null;
+                    if (hid.connect(next)) show("Connecting to " + next.getName() + "…", false);
+                }
             }
             @Override public void onGetReport(BluetoothDevice device, byte type, byte id, int size) {
                 if (hid != null) hid.replyReport(device, type, id, id == KEYS_ID ? new byte[8] : report);
@@ -252,11 +272,24 @@ public class MainActivity extends Activity implements SensorEventListener {
         });
     }
 
-    private void reconnect() {
+    // A controller talks to one computer at a time, so let go of the current one before taking the next.
+    private void connectTo(BluetoothDevice d) {
+        if (hid == null) return;
+        BluetoothDevice current = host;
+        if (current != null && !current.equals(d)) {
+            send(neutral());
+            switching = d;
+            if (hid.disconnect(current)) return;
+            switching = null;
+        }
+        hid.connect(d);
+    }
+
+    private void reconnect(boolean announce) {
         String last = getPreferences(MODE_PRIVATE).getString("host", null);
         if (last == null) return;
         for (BluetoothDevice d : adapter.getBondedDevices())
-            if (d.getAddress().equals(last) && hid.connect(d)) show("Connecting to " + d.getName() + "…", false);
+            if (d.getAddress().equals(last) && hid.connect(d) && announce) show("Connecting to " + d.getName() + "…", false);
     }
 
     private void pickHost() {
@@ -277,7 +310,7 @@ public class MainActivity extends Activity implements SensorEventListener {
     private void choose(int which) {
         if (which < 0) startActivity(new Intent(BluetoothAdapter.ACTION_REQUEST_DISCOVERABLE)
             .putExtra(BluetoothAdapter.EXTRA_DISCOVERABLE_DURATION, 120));
-        else if (hid != null && which < paired.size()) hid.connect(paired.get(which));
+        else if (which < paired.size()) connectTo(paired.get(which));
     }
 
     private void toast(String text) { runOnUiThread(() -> Toast.makeText(this, text, Toast.LENGTH_SHORT).show()); }
@@ -471,6 +504,19 @@ public class MainActivity extends Activity implements SensorEventListener {
     @Override protected void onPause() {
         setGyro(false, gyroSensitivity);
         super.onPause();
+    }
+
+    @Override protected void onStart() {
+        super.onStart();
+        main.postDelayed(retry, 10000);
+    }
+
+    // Closing the device list ends its repeating search; nothing should search while Skypad is off screen.
+    @Override protected void onStop() {
+        main.removeCallbacks(retry);
+        web.evaluateJavascript("document.getElementById('hosts').close()", null);
+        stopScan();
+        super.onStop();
     }
 
     @Override public void onWindowFocusChanged(boolean focus) {

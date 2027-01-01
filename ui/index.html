@@ -325,7 +325,8 @@ body.dim #shade{opacity:.8}
 <script>
 const $=s=>document.querySelector(s), pad=$('#pad'), held=new Set(), axis={L:[0,0],R:[0,0]};
 let level=2, floating=true;
-const buzz=ms=>{ if(level&&navigator.vibrate) navigator.vibrate(ms*level) };
+// The phone can't go below 25 ms, so each level has its own shortest pulse; otherwise Low and Medium feel the same.
+const buzz=ms=>{ if(level&&navigator.vibrate) navigator.vibrate(Math.max(ms*level,15+10*level)) };
 const show=()=>{const f=a=>a.map(v=>v.toFixed(1)).join(', ');
   $('#read').textContent=`${[...held].join(' + ')||'No buttons'}   L ${f(axis.L)}   R ${f(axis.R)}`};
 
@@ -474,8 +475,10 @@ const applyLayout=()=>{ movable.forEach((el,i)=>{ const v=layout[key(el)];
     if(el.classList.contains('stick')){ const z=$(`.zone[data-s=${el.id[1]}]`); // the touch area follows its stick
       Object.assign(z.style,v?{left:v.x-15+'%',top:v.y-34+'%',bottom:'auto'}:{left:el.id==='sL'?'0':'46%',top:'',bottom:''}) } });
   // Stacked triggers follow their bumper, which drops far enough to leave room above it. Saved positions stay as they are.
-  if($('#stack').checked) for(const side of 'LR'){ const bumper=$(`[data-b=${side}B]`), trigger=$(`[data-b=${side}T]`), y=Math.max(24,parseFloat(bumper.style.top));
-    bumper.style.top=y+'%'; trigger.style.left=bumper.style.left; trigger.style.top=y-15+'%' }
+  if($('#stack').checked) for(const side of 'LR'){ const bumper=$(`[data-b=${side}B]`), trigger=$(`[data-b=${side}T]`), h=pad.clientHeight;
+    const size=el=>el.offsetHeight*(+el.style.scale||1), apart=(size(bumper)+size(trigger))/2/h*100+2; // in % of the screen
+    const y=Math.max(apart+size(trigger)/2/h*100+1,parseFloat(bumper.style.top));
+    bumper.style.top=y+'%'; trigger.style.left=bumper.style.left; trigger.style.top=y-apart+'%' }
   if(!help.hidden) drawHelp() };
 // a first move starts from the standard place, not from wherever stacking has put the control
 const entry=el=>{ const [x,y]=original[movable.indexOf(el)].map(parseFloat); return layout[key(el)]||(layout[key(el)]={x,y,s:1}) };
@@ -496,6 +499,7 @@ $('#resetLayout').onclick=()=>{layout={};select(null);applyLayout()};
 $('#saveLayout').onclick=()=>setEditing(false);
 applyLayout();
 $('#stack').addEventListener('change',applyLayout);
+$('#size').addEventListener('input',applyLayout); addEventListener('resize',applyLayout);
 const slots=[...document.querySelectorAll('[name=slot]')];
 (slots.find(t=>t.value===localStorage.slot)||slots[0]).checked=true;
 slots.forEach(t=>t.onchange=()=>{localStorage.slot=t.value; layout=readLayout(); select(null); applyLayout()});
